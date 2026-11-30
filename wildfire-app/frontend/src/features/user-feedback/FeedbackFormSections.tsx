@@ -180,7 +180,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({ feedback
           {imagePreviews.map((preview, index) => (
             <div key={index} className="relative group">
               <img src={preview} alt={`${t("feedback.imagePreview")} ${index + 1}`} className="h-32 rounded-lg border border-border object-cover" />
-              <button type="button" onClick={() => onRemoveImage(index)} className="absolute top-1 right-1 p-1 bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors opacity-0 group-hover:opacity-100" title={t("feedback.removeImage")}>
+              <button type="button" onClick={() => onRemoveImage(index)} className="absolute top-1 right-1 p-1 bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors opacity-0 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100" title={t("feedback.removeImage")}>
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
               <p className="mt-1 text-[10px] text-muted-foreground truncate max-w-[128px]">{feedbackData.images[index]?.name}</p>

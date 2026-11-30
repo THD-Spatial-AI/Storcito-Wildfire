@@ -3,7 +3,7 @@ import { config } from "@/configuration/app";
 import { getCSRFToken } from "@/utils/csrf";
 import type { FeedbackFormData, MyFeedbackItem } from "./types";
 
-export interface PublicContactPayload {
+interface PublicContactPayload {
 	name: string;
 	email: string;
 	category: string;
@@ -11,7 +11,7 @@ export interface PublicContactPayload {
 	message: string;
 }
 
-/** Guest contact form. */
+/** guest contact form */
 export const submitPublicFeedback = async (payload: PublicContactPayload): Promise<void> => {
 	const baseUrl = config.api.baseUrl || "/api";
 	const fd = new FormData();

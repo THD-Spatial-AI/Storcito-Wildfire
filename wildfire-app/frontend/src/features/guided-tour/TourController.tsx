@@ -26,7 +26,7 @@ const WAIT_POLL_MS = 250;
 const WAIT_TIMEOUT_MS = 8000;
 const LOADED_MARKER = '[data-tour="models-loaded"]';
 
-// Stable joyride props.
+// stable joyride props
 const FLOATER_PROPS = {
 	disableAnimation: true,
 	hideArrow: true,
@@ -44,8 +44,24 @@ const JOYRIDE_STYLES = {
 	},
 } as const;
 
+// fully on screen
+const isFullyVisible = (el: Element, margin = 8): boolean => {
+	const rect = el.getBoundingClientRect();
+	if (rect.top < margin || rect.bottom > window.innerHeight - margin) return false;
+	// row header room
+	const headerRoom = el.closest("tbody") ? 48 : 0;
+	for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+		const { overflowY } = getComputedStyle(box);
+		// real scrollers only
+		if ((overflowY !== "auto" && overflowY !== "scroll") || box.scrollHeight <= box.clientHeight + 1) continue;
+		const outer = box.getBoundingClientRect();
+		if (rect.top < outer.top + headerRoom || rect.bottom > outer.bottom) return false;
+	}
+	return true;
+};
+
 export const TourController: React.FC<TourControllerProps> = ({
-	steps: rawSteps,
+	steps,
 	run,
 	stepIndex,
 	setStepIndex,
@@ -67,18 +83,6 @@ export const TourController: React.FC<TourControllerProps> = ({
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
-
-	// Swap in fallback targets.
-	const steps = useMemo(
-		() =>
-			rawSteps.map((step) => {
-				const def = step.data?.def as TourStepDef | undefined;
-				if (!def?.fallbackTarget || typeof step.target !== "string") return step;
-				return document.querySelector(step.target) ? step : { ...step, target: def.fallbackTarget };
-			}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- recheck DOM per step
-		[rawSteps, stepIndex, pendingStep]
-	);
 
 	const sectionLinks = useMemo<TourSectionLink[]>(() => {
 		const defs = steps
@@ -109,7 +113,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 	);
 
 	const updateConnector = useCallback(() => {
-		// Wait for DOM.
+		// wait for dom
 		requestAnimationFrame(() => {
 			const tooltip = document.querySelector(".tour-tooltip-card");
 			if (!tooltip) {
@@ -117,7 +121,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 				return;
 			}
 
-			// Current step target.
+			// current step target
 			const currentStep = steps[stepIndex];
 			if (!currentStep?.target) {
 				applyConnector(null);
@@ -144,10 +148,10 @@ export const TourController: React.FC<TourControllerProps> = ({
 		});
 	}, [applyConnector, stepIndex, steps]);
 
-	// Track connector position.
+	// track connector position
 	useEffect(() => {
 		if (run) {
-			// Debounce to avoid flicker.
+			// debounce avoid flicker
 			let timeoutId: ReturnType<typeof setTimeout>;
 			const debouncedUpdate = () => {
 				clearTimeout(timeoutId);
@@ -158,7 +162,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 			window.addEventListener("resize", debouncedUpdate);
 			window.addEventListener("scroll", debouncedUpdate, true);
 
-		// Watch panel only.
+		// watch panel only
 		const observed = document.querySelector('[data-tour="configurator-panel"]');
 		const observer = new MutationObserver(debouncedUpdate);
 		if (observed) {
@@ -176,7 +180,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 		}
 	}, [run, stepIndex, updateConnector]);
 
-	// Advance, awaiting targets.
+	// advance awaiting targets
 	const advanceTo = useCallback(
 		(next: number) => {
 			if (next >= steps.length) {
@@ -187,7 +191,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 
 			const step = steps[next];
 			const def = step?.data?.def as TourStepDef | undefined;
-			// Open the step's page.
+			// open step page
 			if (def?.route && !pathname.startsWith(def.route)) {
 				waitFailedRef.current = false;
 				navigate(def.route);
@@ -208,7 +212,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 		[steps, setStepIndex, onComplete, pathname, navigate]
 	);
 
-	// Poll held step.
+	// poll held step
 	useEffect(() => {
 		if (pendingStep === null || !run) return;
 		const startedAt = Date.now();
@@ -230,7 +234,17 @@ export const TourController: React.FC<TourControllerProps> = ({
 		return () => clearInterval(interval);
 	}, [pendingStep, run, steps, setStepIndex]);
 
-	// Scroll target into view.
+	// step id for css
+	useEffect(() => {
+		const id = run ? (steps[stepIndex]?.data?.def as TourStepDef | undefined)?.id : undefined;
+		if (id) document.documentElement.dataset.tourStep = id;
+		else delete document.documentElement.dataset.tourStep;
+		return () => {
+			delete document.documentElement.dataset.tourStep;
+		};
+	}, [run, stepIndex, steps]);
+
+	// scroll into view
 	useEffect(() => {
 		if (!run || pendingStep !== null) return;
 		const step = steps[stepIndex];
@@ -239,15 +253,16 @@ export const TourController: React.FC<TourControllerProps> = ({
 
 		const timeout = window.setTimeout(() => {
 			const target = document.querySelector(step.target as string);
-			target?.scrollIntoView({
-				behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-				block: "center",
-			});
+			if (!target) return;
+			if (isFullyVisible(target)) return;
+			// instant for spotlight
+			target.scrollIntoView({ behavior: "auto", block: "nearest" });
+			window.dispatchEvent(new Event("resize"));
 		}, 80);
 		return () => window.clearTimeout(timeout);
 	}, [run, stepIndex, steps, pendingStep]);
 
-	// Arrow and Esc keys.
+	// arrow esc keys
 	useEffect(() => {
 		if (!run) return;
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -306,7 +321,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 			return;
 		}
 
-		// Skip in travel direction.
+		// skip travel direction
 		if (type === EVENTS.TARGET_NOT_FOUND) {
 			if (lastActionRef.current === ACTIONS.PREV) {
 				if (index > 0) advanceTo(index - 1);
@@ -336,7 +351,7 @@ export const TourController: React.FC<TourControllerProps> = ({
 						top: 0,
 						left: 0,
 						width: "100vw",
-						height: "100vh",
+						height: "100dvh",
 						pointerEvents: "none",
 						zIndex: 20000,
 						willChange: "auto",

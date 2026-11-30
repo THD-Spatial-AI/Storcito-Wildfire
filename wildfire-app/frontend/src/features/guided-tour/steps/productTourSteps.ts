@@ -3,7 +3,6 @@ import {
 	BadgeCheck,
 	Bell,
 	CheckCircle2,
-	CloudSun,
 	Columns3,
 	FolderOpen,
 	GitBranch,
@@ -18,7 +17,7 @@ import {
 	MoreHorizontal,
 	PencilLine,
 	Pin,
-	Play,
+	Eye,
 	Plus,
 	RefreshCw,
 	Rocket,
@@ -32,7 +31,7 @@ import { ACCENTS, type TourStepDef } from "./tourStepTypes";
 
 const DASHBOARD_ROUTE = "/app/model-dashboard";
 
-export const PRODUCT_TOUR_STEPS: TourStepDef[] = [
+const PRODUCT_TOUR_STEPS: TourStepDef[] = [
 	{
 		id: "welcome",
 		section: "welcome",
@@ -134,16 +133,6 @@ export const PRODUCT_TOUR_STEPS: TourStepDef[] = [
 		titleKey: "tour.product.version.title",
 		descriptionKey: "tour.product.version.description",
 		placement: "right",
-	},
-	{
-		id: "weather",
-		section: "tools",
-		target: '[data-tour="weather"]',
-		icon: CloudSun,
-		accent: ACCENTS.primary,
-		titleKey: "tour.product.weather.title",
-		descriptionKey: "tour.product.weather.description",
-		placement: "bottom",
 	},
 	{
 		id: "notifications",
@@ -342,7 +331,7 @@ export const PRODUCT_TOUR_STEPS: TourStepDef[] = [
 		id: "primaryAction",
 		section: "rows",
 		target: '[data-tour="model-primary-action"]',
-		icon: Play,
+		icon: Eye,
 		accent: ACCENTS.completed,
 		titleKey: "tour.product.dashboard.primaryAction.title",
 		descriptionKey: "tour.product.dashboard.primaryAction.description",
@@ -366,7 +355,6 @@ export const PRODUCT_TOUR_STEPS: TourStepDef[] = [
 		id: "newBadge",
 		section: "rows",
 		target: '[data-tour="model-new-badge"]',
-		fallbackTarget: '[data-tour="model-status"]',
 		icon: BadgeCheck,
 		accent: ACCENTS.completed,
 		titleKey: "tour.product.dashboard.newBadge.title",
@@ -390,12 +378,12 @@ export const PRODUCT_TOUR_STEPS: TourStepDef[] = [
 	},
 ];
 
-export const WHATS_NEW_STEPS: TourStepDef[] = PRODUCT_TOUR_STEPS.filter((def) => def.whatsNew);
+const WHATS_NEW_STEPS: TourStepDef[] = PRODUCT_TOUR_STEPS.filter((def) => def.whatsNew);
 
 const dashboardStart = PRODUCT_TOUR_STEPS.findIndex((def) => def.id === "newAssessment");
 
-/** Dashboard-only restart. */
-export const DASHBOARD_TOUR_STEPS: TourStepDef[] = PRODUCT_TOUR_STEPS.slice(dashboardStart);
+/** dashboard-only restart */
+const DASHBOARD_TOUR_STEPS: TourStepDef[] = PRODUCT_TOUR_STEPS.slice(dashboardStart);
 
 const STEPS_BY_MODE: Record<TourMode, TourStepDef[]> = {
 	full: PRODUCT_TOUR_STEPS,

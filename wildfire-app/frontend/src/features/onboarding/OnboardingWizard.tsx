@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Button } from '@spatialhub/ui';
-import { ChevronRight, ChevronLeft, Check, Globe, Cloud, Map, Bell } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check, Globe, Map, Bell } from 'lucide-react';
 import { languages as supportedLanguages, useTranslation } from '@/i18n';
-import { WeatherSettings } from '@/features/weather';
 import MapLocationSettings from '@/features/settings/MapLocationSettings';
 import NotificationSettings from '@/features/settings/NotificationSettings';
 import { settingsService } from '@/features/settings';
@@ -19,7 +18,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
   const [isVisible, setIsVisible] = useState(false);
   const [langKey, setLangKey] = useState(0);
 
-  // Language changed.
+  // language changed
   const handleLanguageChanged = () => {
     setLangKey(k => k + 1);
   };
@@ -41,7 +40,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
     return index + 1;
   };
 
-  // Fade in.
+  // fade in
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -53,7 +52,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
     }
   }, [isOpen]);
 
-  // Step config.
+  // step config
   const stepConfig = useMemo(() => [
     {
       id: 'welcome',
@@ -66,12 +65,6 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
       titleKey: 'onboarding.language.title',
       descriptionKey: 'onboarding.language.description',
       icon: <Globe className="w-5 h-5 text-foreground" />,
-    },
-    {
-      id: 'weather',
-      titleKey: 'onboarding.weather.title',
-      descriptionKey: 'onboarding.weather.description',
-      icon: <Cloud className="w-5 h-5 text-foreground" />,
     },
     {
       id: 'map',
@@ -87,15 +80,13 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
     },
   ], []);
 
-  // Render current step.
+  // render current step
   const renderStepComponent = (stepId: string) => {
     switch (stepId) {
       case 'welcome':
         return <WelcomeStep key={`${langKey}-${i18n.language}`} />;
       case 'language':
         return <LanguageStep onLanguageChange={handleLanguageChanged} />;
-      case 'weather':
-        return <div className="p-4"><WeatherSettings /></div>;
       case 'map':
         return <div className="p-4"><MapLocationSettings /></div>;
       case 'notifications':
@@ -128,18 +119,18 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
   const handleComplete = async () => {
     setIsCompleting(true);
     try {
-      // Persist completion.
+      // persist completion
       await settingsService.updateSettings({ onboarding_completed: true });
       onComplete();
 
-      // Trigger tour check.
+      // trigger tour check
       globalThis.dispatchEvent(new CustomEvent('onboarding-completed'));
     } catch (error) {
       if (import.meta.env.DEV) console.error('Error completing onboarding:', error);
-      // Complete regardless.
+      // complete regardless
       onComplete();
 
-      // Dispatch regardless.
+      // dispatch regardless
       globalThis.dispatchEvent(new CustomEvent('onboarding-completed'));
     } finally {
       setIsCompleting(false);
@@ -147,7 +138,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
   };
 
   const handleSkip = () => {
-    // Skip onboarding.
+    // skip onboarding
     handleComplete();
   };
 
@@ -170,7 +161,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
           </DialogDescription>
         </DialogHeader>
 
-        {/* Progress Indicator */}
+        {/* progress indicator */}
         <div className="flex items-center justify-center gap-1.5 px-5 py-2 bg-background">
           {steps.map((step, index) => (
             <React.Fragment key={step.id}>
@@ -190,12 +181,12 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
           ))}
         </div>
 
-        {/* Key forces re-render. */}
+        {/* key forces re-render */}
         <div key={`${currentStepData.id}-${langKey}-${i18n.language}`} className="border-t border-b border-border bg-background overflow-hidden transition-all duration-300 ease-in-out">
           {renderStepComponent(currentStepData.id)}
         </div>
 
-        {/* Navigation Buttons */}
+        {/* navigation buttons */}
         <div className="flex justify-between items-center px-5 py-3 bg-background">
           <Button
             onClick={handlePrevious}
@@ -236,7 +227,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ isOpen, onComplete 
   );
 };
 
-// Welcome Step Component
+// welcome step component
 const WelcomeStep: React.FC = () => {
   const { t } = useTranslation();
 
@@ -290,7 +281,7 @@ const WelcomeStep: React.FC = () => {
   );
 };
 
-// Language Selection Step Component
+// language selection step
 interface LanguageStepProps {
   onLanguageChange?: () => void;
 }
@@ -302,12 +293,12 @@ const LanguageStep: React.FC<LanguageStepProps> = ({ onLanguageChange }) => {
   const handleLanguageChange = async (code: string) => {
     setSelectedLanguage(code);
     try {
-      // Apply language now.
+      // apply language now
       await i18n.changeLanguage(code);
       localStorage.setItem('app_language', code);
-      // Notify parent to re-render
+      // notify parent re-render
       onLanguageChange?.();
-      // Persist language.
+      // persist language
       await settingsService.updateSettings({ language: code });
     } catch (error) {
       if (import.meta.env.DEV) console.error('Error saving language:', error);

@@ -1,4 +1,3 @@
-import { MessageSquare } from "lucide-react";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useTranslation } from "@/i18n";
 import {
@@ -12,6 +11,7 @@ import {
 import { Snackbar, SuccessScreen } from "./FeedbackFormPresenters";
 import { MyFeedbackHistory } from "./MyFeedbackHistory";
 import { useFeedbackForm } from "./useFeedbackForm";
+import { BackButton } from "@/components/ui/BackButton";
 
 export const FeedbackComponent: React.FC = () => {
   const { t } = useTranslation();
@@ -25,16 +25,11 @@ export const FeedbackComponent: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto p-6 bg-background text-foreground">
-      <div className="md-rise bg-gradient-to-r from-gray-800 to-gray-900 dark:from-gray-900 dark:to-black rounded-xl p-6 mb-6 text-white shadow-lg">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-white/10 backdrop-blur rounded-xl flex items-center justify-center">
-            <MessageSquare className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">{t("feedback.title")}</h1>
-            <p className="text-gray-300 text-sm">{t("feedback.subtitle")}</p>
-          </div>
-        </div>
+      {/* page header */}
+      <div className="md-rise mb-6">
+        <BackButton className="mb-2" />
+        <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">{t("feedback.title")}</h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("feedback.subtitle")}</p>
       </div>
 
       {form.user?.id && <MyFeedbackHistory userId={String(form.user.id)} refreshTrigger={form.historyRefresh} />}

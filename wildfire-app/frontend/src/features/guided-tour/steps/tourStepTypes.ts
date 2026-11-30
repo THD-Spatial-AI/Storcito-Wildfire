@@ -25,35 +25,33 @@ export type TourPreview =
 export interface TourStepDef {
 	id: string;
 	section: TourSectionId;
-	/** Extra chip suffix key. */
+	/** extra chip suffix */
 	chipKey?: string;
 	target: string;
 	icon: LucideIcon;
-	/** Icon tile classes. */
+	/** icon tile classes */
 	accent: string;
 	titleKey: string;
 	descriptionKey: string;
 	tipKey?: string;
 	tipTitleKey?: string;
-	/** kbd hint, space separated. */
+	/** kbd hint, spaced */
 	shortcut?: string;
 	preview?: TourPreview;
 	placement?: Step["placement"];
-	/** Used when target is absent. */
-	fallbackTarget?: string;
-	/** Page the step lives on. */
+	/** step page */
 	route?: string;
-	/** Wait for target. */
+	/** wait for target */
 	waitForTarget?: boolean;
-	/** In what's-new tour. */
+	/** whats-new tour */
 	whatsNew?: boolean;
-	/** Area-select panel step. */
+	/** area-select panel step */
 	configuratorStep?: number | null;
 	spotlightClicks?: boolean;
 	disableScrolling?: boolean;
 }
 
-export interface TourSectionInfo {
+interface TourSectionInfo {
 	id: TourSectionId;
 	labelKey: string;
 	firstIndex: number;
@@ -74,7 +72,7 @@ const SECTION_LABEL_KEYS: Record<TourSectionId, string> = {
 	review: "tour.areaSelect.ui.sections.review",
 };
 
-/** Section chip text. */
+/** section chip text */
 export const tourSectionChipKeys = (section: TourSectionId): string[] => {
 	if (section === "tabs" || section === "rows") {
 		return [SECTION_LABEL_KEYS.dashboard, SECTION_LABEL_KEYS[section]];

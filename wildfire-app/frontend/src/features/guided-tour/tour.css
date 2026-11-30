@@ -1,4 +1,4 @@
-/* Guided tour polish. */
+/* guided tour polish */
 
 @keyframes tour-card-in {
 	from {
@@ -25,13 +25,13 @@
 	animation: tour-dash 1s linear infinite;
 }
 
-/* Static ring; no flicker. */
+/* static ring */
 .react-joyride__spotlight {
 	border-radius: 10px !important;
 	box-shadow: 0 0 0 3px rgb(99 102 241 / 0.4);
 }
 
-/* Mobile bottom sheet. */
+/* mobile bottom sheet */
 @media (max-width: 639px) {
 	[id^="react-joyride-step-"] .__floater {
 		position: fixed !important;
@@ -56,4 +56,15 @@
 	.tour-connector-path {
 		animation: none !important;
 	}
+}
+
+/* clear sticky header */
+tbody tr,
+tbody [data-tour] {
+  scroll-margin-top: 3rem;
+}
+
+/* show hidden pin */
+html[data-tour-step="pin"] [data-tour="model-pin"] {
+  opacity: 1 !important;
 }

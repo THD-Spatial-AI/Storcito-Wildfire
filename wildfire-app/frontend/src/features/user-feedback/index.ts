@@ -1,2 +1,2 @@
 export { FeedbackComponent } from "./FeedbackForm";
-export { userFeedbackService, submitPublicFeedback } from "./feedbackService";
+export { submitPublicFeedback } from "./feedbackService";

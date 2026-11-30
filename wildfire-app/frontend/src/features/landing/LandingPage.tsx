@@ -32,7 +32,7 @@ const NAV = [
   { key: "contact", href: "#contact" },
 ] as const;
 
-// Type scale.
+// type scale
 const EYEBROW = "block font-bold text-[10px] tracking-[0.4em] uppercase text-[#1A1A1A]/50";
 const H2 = "text-3xl md:text-4xl font-black tracking-tighter uppercase leading-none text-[#1A1A1A]";
 const DOTS = "bg-[radial-gradient(circle,#D4D2D0_1px,transparent_1px)] bg-[size:40px_40px]";
@@ -43,7 +43,7 @@ const LABEL = "block font-bold text-[10px] uppercase tracking-widest text-[#1A1A
 const NAV_LINK = "font-semibold text-[0.875rem] tracking-tight uppercase text-[#1A1A1A]/60 hover:text-[#1A1A1A] transition-colors whitespace-nowrap";
 const FOOTER_LINK = "text-[11px] font-semibold uppercase tracking-widest text-white/60 hover:text-white transition-colors py-0.5";
 
-// Section heading.
+// section heading
 const SectionHead: React.FC<{ eyebrow: string; title: string; description?: string }> = ({ eyebrow, title, description }) => (
   <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
     <div className="max-w-2xl">
@@ -79,7 +79,7 @@ const PERSONAS = [
 
 const CHALLENGE_CARDS = ["hotter", "vegetation", "cascading", "tooling"] as const;
 
-  // Backend category values.
+  // backend category values
 const CATEGORY_OPTIONS = [
   { value: "general", key: "general" },
   { value: "feature", key: "partnership" },
@@ -157,7 +157,7 @@ export const LandingPage: React.FC = () => {
     document.title = "Wildfire App — Geospatial wildfire risk assessment";
   }, []);
 
-  // Reveal on scroll.
+  // reveal on scroll
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -211,7 +211,7 @@ export const LandingPage: React.FC = () => {
     }
   };
 
-  // Guest consent.
+  // guest consent
   const [consentOpen, setConsentOpen] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
 
@@ -235,7 +235,7 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className={`h-screen overflow-y-auto bg-[#EDEAE7] text-[#1A1A1A] scroll-smooth selection:bg-[#1A1A1A] selection:text-[#EDEAE7] ${DOTS}`}>
-      {/* Nav bar. */}
+      {/* nav bar */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#EDEAE7]/95 backdrop-blur-md border-b border-[#1A1A1A]/15">
         <div className="grid grid-cols-2 md:grid-cols-3 items-center w-full px-6 md:px-8 h-16">
           <a href="#top" className="flex items-center" aria-label="STORCITO">
@@ -275,8 +275,8 @@ export const LandingPage: React.FC = () => {
       </header>
 
       <main className="pt-16">
-        {/* Hero. */}
-        <section id="top" className="relative flex w-full flex-col md:flex-row min-h-[calc(100vh-4rem)] overflow-hidden bg-[#EDEAE7]">
+        {/* hero */}
+        <section id="top" className="relative flex w-full flex-col md:flex-row min-h-[calc(100dvh-4rem)] overflow-hidden bg-[#EDEAE7]">
           <div className="relative z-10 flex w-full flex-col justify-start p-8 md:w-1/2 md:p-12 lg:w-3/5 lg:px-16 lg:pt-44 lg:pb-[20.5vw]">
             <div>
               <h1 className="text-4xl md:text-5xl font-bold leading-tight text-[#1A1A1A] max-w-2xl">
@@ -298,7 +298,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Metrics strip. */}
+            {/* metrics strip */}
             <div className="mt-12 lg:mt-auto pt-8 border-t border-[#1A1A1A]/10">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#D4D2D0] border border-[#D4D2D0]">
                 {[
@@ -317,7 +317,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Fire photo. */}
+          {/* fire photo */}
           <div className="relative w-full min-h-[300px] md:w-1/2 md:min-h-full lg:w-2/5 bg-[#D4D2D0] md:animate-[hero-clip_1.2s_cubic-bezier(0,0.55,0.45,1)_both] md:[clip-path:polygon(25%_0,100%_0,100%_100%,0%_100%)]">
             <img
               src={`${IMG}/aerial-forest-fire.webp`}
@@ -325,19 +325,19 @@ export const LandingPage: React.FC = () => {
               aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover grayscale opacity-60 mix-blend-multiply pointer-events-none select-none"
             />
-            {/* Fade into scene. */}
+            {/* fade into scene */}
             <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-b from-[#EDEAE700] via-[#EDEAE7cc] to-[#EDEAE7]" />
           </div>
         </section>
 
-        {/* Hero scene. */}
+        {/* hero scene */}
         <div className="relative h-0 pointer-events-none select-none" aria-hidden="true">
           <div className="absolute left-0 right-0 top-0 aspect-[12/5] -translate-y-full overflow-hidden opacity-40">
             <img src={`${IMG}/wildfire-hero.svg`} alt="" className="absolute bottom-0 left-0 w-full aspect-[12/7]" />
           </div>
         </div>
 
-        {/* Workflow. */}
+        {/* workflow */}
         <section id="platform" className={`pb-32 pt-24 px-8 ${BAND}`}>
           <div className="relative z-10 max-w-7xl mx-auto">
             <div className="text-center mb-20">
@@ -384,7 +384,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Challenge. */}
+        {/* challenge */}
         <section id="challenge" className="py-24 px-8 bg-[#E4E1DE] border-y border-[#D4D2D0]">
           <div className="max-w-7xl mx-auto">
             <SectionHead eyebrow={t("landing.challenge.eyebrow")} title={t("landing.challenge.title")} />
@@ -414,7 +414,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Capabilities. */}
+        {/* capabilities */}
         <section className="py-32 px-8">
           <div className="max-w-7xl mx-auto">
             <SectionHead eyebrow={t("landing.capabilities.eyebrow")} title={t("landing.capabilities.title")} />
@@ -432,7 +432,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Personas. */}
+        {/* personas */}
         <section id="personas" className="py-32 px-8 bg-white border-y border-[#D4D2D0]">
           <div className="max-w-7xl mx-auto">
             <SectionHead eyebrow={t("landing.personas.eyebrow")} title={t("landing.personas.title")} />
@@ -450,7 +450,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Contact. */}
+        {/* contact */}
         <section id="contact" className="py-32 px-8">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-12">
@@ -529,7 +529,7 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      {/* Footer. */}
+      {/* footer */}
       <footer className={`w-full ${BAND}`}>
         <div className="max-w-7xl mx-auto px-8 py-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 items-start">
           <div className="flex flex-col gap-4 max-w-xs">
