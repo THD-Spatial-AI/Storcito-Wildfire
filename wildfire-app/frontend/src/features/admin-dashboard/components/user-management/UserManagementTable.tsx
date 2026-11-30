@@ -1,4 +1,4 @@
-import { Check, CheckCircle, Copy, Edit, KeyRound, Mail, Shield, Trash2, UserCheck, UserCog, Users, UserX, XCircle } from "lucide-react";
+import { Check, CheckCircle, Copy, Edit, GlobeLock, KeyRound, MailPlus, Mail, Shield, Trash2, UserCheck, UserCog, Users, UserX, XCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@spatialhub/ui";
 import Pagination from "@/components/ui/Pagination";
 import ModelActionGroup from "@/components/shared/ModelActionGroup";
@@ -7,7 +7,9 @@ import type { Group } from "@/components/workspace";
 import { getGroupDisplayName, getGroupFullDisplayName } from "@/components/workspace";
 import { getAccessLevelColor, getAccessLevelIconColor, getAccessLevelName, isExpertOrManager, isManager } from "@/features/admin-dashboard/utils/accessLevelUtils";
 import { useTranslation } from "@/i18n";
+import { areaKey, formatPeriod, useAreaNames, type AccessOverview, type AreaRef, type Period } from "@/features/area-access";
 import type { User } from "./types";
+import { TableSkeleton } from "@/components/ui/TableSkeleton";
 
 function getUsersEmptyMessage(t: (key: string, params?: Record<string, string>) => string, user: User | null | undefined, noResults: boolean, search: string): string {
 	if (user && isManager(user)) {
@@ -31,28 +33,33 @@ function getUserGroupTooltip(tableUser: User, groups: Group[], t: (key: string) 
 	return group ? getGroupFullDisplayName(group) : t("userManagement.groups.unknownGroup");
 }
 
-function TableSkeleton({ rows = 6 }: { rows?: number }) {
+// first, then count
+function FirstPlusMore({ labels, className = "" }: { labels: string[]; className?: string }) {
 	return (
-		<div className="overflow-hidden rounded-xl border border-border">
-			<div className="border-b border-border bg-muted/40 px-4 py-3">
-				<div className="md-skeleton h-3 w-36 rounded-md bg-muted" />
-			</div>
-			<div className="divide-y divide-border">
-				{Array.from({ length: rows }, (_, i) => (
-					<div key={i} className="flex items-center gap-4 px-4 py-3.5">
-						<div className="md-skeleton h-4 w-4 shrink-0 rounded bg-muted" />
-						<div
-							className="md-skeleton h-3.5 w-full max-w-[220px] rounded-md bg-muted"
-							style={{ animationDelay: `${i * 90}ms` }}
-						/>
-						<div className="md-skeleton hidden h-5 w-20 shrink-0 rounded-full bg-muted sm:block" />
-						<div className="md-skeleton hidden h-3.5 w-24 shrink-0 rounded-md bg-muted md:block" />
-						<div className="md-skeleton ml-auto h-6 w-24 shrink-0 rounded-md bg-muted" />
-					</div>
-				))}
-			</div>
-		</div>
+		<span className={`text-xs text-foreground ${className}`} title={labels.join(", ")}>
+			{labels[0]}
+			{labels.length > 1 && <span className="text-muted-foreground"> +{labels.length - 1}</span>}
+		</span>
 	);
+}
+
+// periods summary cell
+function PeriodsCell({ periods, loaded }: { periods: Period[]; loaded: boolean }) {
+	const { t, i18n } = useTranslation();
+	if (!loaded) return <span className="text-xs text-muted-foreground">—</span>;
+	if (periods.length === 0) return <span className="text-xs text-muted-foreground">{t("periodAccess.allDates", "All dates")}</span>;
+	const labels = [...periods].sort((a, b) => a.from.localeCompare(b.from)).map((p) => formatPeriod(p, i18n?.language ?? "en"));
+	return <FirstPlusMore labels={labels} className="whitespace-nowrap" />;
+}
+
+// areas summary cell
+function AreasCell({ refs, loaded }: { refs: AreaRef[]; loaded: boolean }) {
+	const { t } = useTranslation();
+	const names = useAreaNames(refs);
+	if (!loaded) return <span className="text-xs text-muted-foreground">—</span>;
+	if (refs.length === 0) return <span className="text-xs text-muted-foreground">{t("areaAccess.allAreas", "All areas")}</span>;
+	const labels = refs.map((r) => names[areaKey(r)] ?? r.code);
+	return <FirstPlusMore labels={labels} />;
 }
 
 interface UserManagementTableProps {
@@ -71,6 +78,10 @@ interface UserManagementTableProps {
 	handleEditUser: (user: User) => void;
 	handleDeleteUser: (user: User) => void | Promise<void>;
 	handleApiTokens: (user: User) => void;
+	handleSendPasswordEmail: (user: User) => void;
+	handleAreaAccess: (user: User) => void;
+	/** user and group areas */
+	areaGrants?: AccessOverview | null;
 	noResults: boolean;
 	debouncedSearch: string;
 	page: number;
@@ -81,7 +92,7 @@ interface UserManagementTableProps {
 }
 
 export function UserManagementTable({
-	user, users, groups, loading, selectedUsers, isSelected, handleSelectUser, handleSelectAll, handleCopyEmail, copiedEmail, handleChangeGroup, handleToggleUser, handleEditUser, handleDeleteUser, handleApiTokens, noResults, debouncedSearch, page, totalCount, rowsPerPage, setPage, setRowsPerPage,
+	user, users, groups, loading, selectedUsers, isSelected, handleSelectUser, handleSelectAll, handleCopyEmail, copiedEmail, handleChangeGroup, handleToggleUser, handleEditUser, handleDeleteUser, handleApiTokens, handleSendPasswordEmail, handleAreaAccess, areaGrants, noResults, debouncedSearch, page, totalCount, rowsPerPage, setPage, setRowsPerPage,
 }: UserManagementTableProps) {
 	const { t } = useTranslation();
 	const canManageUsers = isExpertOrManager(user);
@@ -94,7 +105,7 @@ export function UserManagementTable({
 					<div className="flex items-center gap-2 text-sm text-muted-foreground">
 						<span>{t("userManagement.loadingUsers")}</span>
 					</div>
-					<TableSkeleton />
+					<TableSkeleton rows={6} withCheckbox />
 				</div>
 			) : users.length === 0 ? (
 				<div className="p-4 sm:p-5">
@@ -133,6 +144,8 @@ export function UserManagementTable({
 								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("userManagement.table.user")}</th>
 								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("userManagement.table.accessLevel")}</th>
 								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("userManagement.table.group")}</th>
+								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("areaAccess.column", "Areas")}</th>
+								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("periodAccess.column", "Periods")}</th>
 								<th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("userManagement.table.emailVerified")}</th>
 								<th className="px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("userManagement.table.actions")}</th>
 							</tr>
@@ -217,6 +230,24 @@ export function UserManagementTable({
 										</Tooltip>
 									</td>
 									<td className="px-3 py-2">
+										<AreasCell
+											refs={[
+												...(areaGrants?.users[String(tableUser.id)] ?? []),
+												...(tableUser.group_id ? areaGrants?.groups[tableUser.group_id] ?? [] : []),
+											]}
+											loaded={!!areaGrants}
+										/>
+									</td>
+									<td className="px-3 py-2">
+										<PeriodsCell
+											periods={[
+												...(areaGrants?.user_periods?.[String(tableUser.id)] ?? []),
+												...(tableUser.group_id ? areaGrants?.group_periods?.[tableUser.group_id] ?? [] : []),
+											]}
+											loaded={!!areaGrants}
+										/>
+									</td>
+									<td className="px-3 py-2">
 										<StatusBadge
 											icon={tableUser.email_verified ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
 											text={tableUser.email_verified ? t("userManagement.emailStatus.verified") : t("userManagement.emailStatus.unverified")}
@@ -227,7 +258,7 @@ export function UserManagementTable({
 									<td className="px-3 py-2 text-right">
 										<ModelActionGroup
 											actions={[
-												// Experts and managers can change user groups
+												// managers change group
 												...(canManageUsers ? [{
 													key: "group",
 													icon: UserCog,
@@ -235,7 +266,7 @@ export function UserManagementTable({
 													variant: "default" as const,
 													onClick: () => handleChangeGroup(tableUser),
 												}] : []),
-												// Single toggle enable/disable icon
+												// enable disable toggle
 												...(canManageUsers ? [{
 													key: "toggle-enabled",
 													icon: (tableUser.enabled === false) ? UserX : UserCheck,
@@ -243,7 +274,7 @@ export function UserManagementTable({
 													variant: "default" as const,
 													onClick: () => handleToggleUser(tableUser),
 												}] : []),
-												// Experts and managers (for their group users); the key turns green when the user has an active token.
+												// api token key
 												...(canManageUsers ? [{
 													key: "api-tokens",
 													icon: KeyRound,
@@ -255,6 +286,22 @@ export function UserManagementTable({
 														? "!text-emerald-800 dark:!text-emerald-300 bg-emerald-600/20 hover:bg-emerald-600/30"
 														: undefined,
 													onClick: () => handleApiTokens(tableUser),
+												}] : []),
+												// area access
+												...(canManageUsers ? [{
+													key: "area-access",
+													icon: GlobeLock,
+													tooltip: t("areaAccess.accessAction", "Access: areas and periods"),
+													variant: "default" as const,
+													onClick: () => handleAreaAccess(tableUser),
+												}] : []),
+												// set-password link
+												...(canManageUsers ? [{
+													key: "password-email",
+													icon: MailPlus,
+													tooltip: t("userManagement.actions.sendPasswordEmail", "E-mail a link to set a new password"),
+													variant: "default" as const,
+													onClick: () => handleSendPasswordEmail(tableUser),
 												}] : []),
 												{
 													key: "edit",

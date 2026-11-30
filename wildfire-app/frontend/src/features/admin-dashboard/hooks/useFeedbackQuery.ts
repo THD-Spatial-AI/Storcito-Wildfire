@@ -4,11 +4,8 @@ import {
   type FeedbackFilters,
   type UpdateFeedbackData,
 } from "@/features/admin-dashboard/services/feedback";
-import type { FeedbackItem } from "@/features/admin-dashboard/components/feedback-management/types";
 
-export type { FeedbackFilters, UpdateFeedbackData, FeedbackItem };
-
-// Query Keys
+// query keys
 const feedbackKeys = {
   all: ["feedback"] as const,
   lists: () => [...feedbackKeys.all, "list"] as const,
@@ -18,11 +15,9 @@ const feedbackKeys = {
   user: () => [...feedbackKeys.all, "user"] as const,
 };
 
-// Hooks
+// hooks
 
-/**
- * Fetch all feedback with filters (Admin)
- */
+/** fetch all feedback */
 export const useFeedbackList = (filters: FeedbackFilters = {}) => {
   return useQuery({
     queryKey: feedbackKeys.list(filters),
@@ -33,9 +28,7 @@ export const useFeedbackList = (filters: FeedbackFilters = {}) => {
   });
 };
 
-/**
- * Update feedback (Admin)
- */
+/** update feedback */
 export const useUpdateFeedback = () => {
   const queryClient = useQueryClient();
 
@@ -50,9 +43,7 @@ export const useUpdateFeedback = () => {
   });
 };
 
-/**
- * Delete feedback (Admin)
- */
+/** delete feedback */
 export const useDeleteFeedback = () => {
   const queryClient = useQueryClient();
 

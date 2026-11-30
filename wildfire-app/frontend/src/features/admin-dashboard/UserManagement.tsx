@@ -19,10 +19,12 @@ import { UserManagementBulkActions } from "./components/user-management/UserMana
 import { UserManagementTable } from "./components/user-management/UserManagementTable";
 import { UserManagementModals } from "./components/user-management/UserManagementModals";
 import { ApiTokensDialog } from "./components/user-management/ApiTokensDialog";
+import { AreaAccessDialog, areaAccessService, type AccessOverview } from "@/features/area-access";
 import type { NotificationState, User, UserFormData } from "./components/user-management/types";
 import {
 	deleteAdminUser,
 	listAdminUsers,
+	sendPasswordEmail,
 } from "@/services/userManagement";
 
 interface UserManagementProps {
@@ -66,6 +68,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 		password: "",
 		password_confirmation: "",
 		model_limit: undefined,
+		send_invite: true,
 	});
 	const { notification, showSuccess, showError, hide: hideNotification, setNotification } = useNotification();
 	const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -75,6 +78,15 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 	const debouncedSearch = useDebounce(searchTerm.trim(), 400);
 	const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 	const [apiTokensUser, setApiTokensUser] = useState<User | null>(null);
+	const [areaUser, setAreaUser] = useState<User | null>(null);
+	const [areaGrants, setAreaGrants] = useState<AccessOverview | null>(null);
+	// areas column data
+	const loadAreaGrants = useCallback(() => {
+		areaAccessService.overview().then(setAreaGrants).catch(() => setAreaGrants({ users: {}, groups: {}, user_periods: {}, group_periods: {} }));
+	}, []);
+	useEffect(() => {
+		loadAreaGrants();
+	}, [loadAreaGrants]);
 
 	const handleCopyEmail = useCallback((email: string) => {
 		navigator.clipboard.writeText(email).then(() => {
@@ -89,7 +101,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 
 	useEffect(() => { setPage(0); }, [selectedGroup]);
 
-	// Drop stale selection.
+	// drop stale selection
 	useEffect(() => { clearSelection(); }, [debouncedSearch, selectedGroup, page, clearSelection]);
 
 	const fetchUsers = useCallback(async () => {
@@ -107,7 +119,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 		});
 	}, [debouncedSearch, page, rowsPerPage, selectedGroup, user, navigate, setNotification]);
 
-	// User CRUD.
+	// user crud
 	const {
 		createUser,
 		updateUser,
@@ -123,7 +135,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 		onUsersMutated,
 	});
 
-	// Group state.
+	// group state
 	const {
 		groups,
 		selectedGroupId,
@@ -222,7 +234,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 				},
 			});
 		} catch {
-			// User cancelled the action
+			// user cancelled action
 		}
 	};
 
@@ -244,7 +256,8 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 			if (editDialog.selectedItem) {
 				success = await updateUser(editDialog.selectedItem.id, formData);
 			} else {
-				if (!formData.password || formData.password !== formData.password_confirmation) {
+				// password unless invited
+				if (!formData.send_invite && (!formData.password || formData.password !== formData.password_confirmation)) {
 					setFormErrors({ password_confirmation: t("userManagement.notifications.passwordMismatch") });
 					return;
 				}
@@ -263,6 +276,27 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 		}
 	};
 
+	// confirm, then send
+	const handleSendPasswordEmail = async (target: User) => {
+		await confirm({
+			type: "info",
+			title: t("userManagement.passwordEmail.title", "Send password e-mail?"),
+			description: t("userManagement.passwordEmail.description", {
+				email: target.email,
+				defaultValue: "{{email}} will get a link to set a new password. The link works for 72 hours.",
+			}),
+			confirmLabel: t("userManagement.passwordEmail.confirm", "Send e-mail"),
+			onConfirm: async () => {
+				try {
+					await sendPasswordEmail(target.id);
+					showSuccess(t("userManagement.passwordEmail.sent", { email: target.email, defaultValue: "Password e-mail sent to {{email}}." }));
+				} catch {
+					showError(t("userManagement.passwordEmail.failed", "The e-mail could not be sent. Check the mail settings and try again."));
+				}
+			},
+		});
+	};
+
 	const resetForm = () => {
 		setFormData({
 			name: "",
@@ -272,11 +306,12 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 			password: "",
 			password_confirmation: "",
 			model_limit: undefined,
+			send_invite: true,
 		});
 		setFormErrors({});
 	};
 
-	// Default limits.
+	// default limits
 	const defaultModelLimits: Record<string, number> = {
 		very_low: 10,
 		intermediate: 25,
@@ -288,7 +323,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 		setFormData((prev) => {
 			const updated = { ...prev, [key]: value };
 
-			// Sync limit to level.
+			// sync limit level
 			if (key === "access_level" && typeof value === "string") {
 				updated.model_limit = defaultModelLimits[value] ?? 10;
 			}
@@ -296,7 +331,7 @@ export const UserManagement = ({ onUsersMutated }: UserManagementProps) => {
 			return updated;
 		});
 
-		// Clear field error.
+		// clear field error
 		if (formErrors[key]) {
 			setFormErrors((prev) => {
 				const newErrors = { ...prev };
@@ -354,6 +389,9 @@ return (
 				handleEditUser={handleEditUser}
 				handleDeleteUser={handleDeleteUser}
 				handleApiTokens={setApiTokensUser}
+				handleSendPasswordEmail={(target) => void handleSendPasswordEmail(target)}
+				handleAreaAccess={setAreaUser}
+				areaGrants={areaGrants}
 				noResults={noResults}
 				debouncedSearch={debouncedSearch}
 				page={page}
@@ -363,12 +401,26 @@ return (
 				setRowsPerPage={setRowsPerPage}
 			/>
 
+			<AreaAccessDialog
+				user={areaUser}
+				group={(() => {
+					const g = areaUser?.group_id ? groups.find((x) => String(x.id) === String(areaUser.group_id)) : undefined;
+					return g ? { id: String(g.id), name: g.name } : null;
+				})()}
+				isOpen={areaUser !== null}
+				onClose={() => setAreaUser(null)}
+				onSaved={(message) => {
+					showSuccess(message);
+					loadAreaGrants();
+				}}
+			/>
+
 			<ApiTokensDialog
 				user={apiTokensUser}
 				isOpen={apiTokensUser !== null}
 				onClose={() => {
 					setApiTokensUser(null);
-					// Refresh key icon.
+					// refresh key icon
 					void fetchUsers();
 				}}
 			/>
@@ -409,7 +461,7 @@ return (
 	);
 };
 
-// Paginated fetch.
+// paginated fetch
 async function fetchUsersWithPagination(params: {
 	user: User | null;
 	selectedGroup: Group | null;
