@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useRemainingSeconds } from "@/hooks/useRemainingSeconds";
 import { Clock } from "lucide-react";
 import {
   Tooltip,
@@ -9,14 +10,11 @@ import {
 import { useSessionTimer } from "@/hooks/useSessionTimer";
 
 interface SessionTimerProps {
-  warningThreshold?: number; // Minutes before showing warning (default: 5)
-  compact?: boolean; // Compact mode for dropdown display
+  warningThreshold?: number; // minutes before showing
+  compact?: boolean; // compact mode dropdown
 }
 
-/**
- * Session timer display component.
- * Uses the shared useSessionTimer hook — no duplicate timer logic.
- */
+/** session timer display */
 export const SessionTimer: React.FC<SessionTimerProps> = ({
   warningThreshold = 5,
   compact = false,
@@ -24,33 +22,13 @@ export const SessionTimer: React.FC<SessionTimerProps> = ({
   const { isWarning, resetTimer, formatTime, isActive, getRemainingSeconds } =
     useSessionTimer({ warningThreshold });
 
-  const [localSeconds, setLocalSeconds] = useState(0);
-
-  useEffect(() => {
-    if (!isActive) return;
-
-    let animationFrameId: number;
-    let lastTick = 0;
-
-    const tick = (timestamp: number) => {
-      // Update local state roughly once per second
-      if (timestamp - lastTick > 1000) {
-        setLocalSeconds(getRemainingSeconds());
-        lastTick = timestamp;
-      }
-      animationFrameId = requestAnimationFrame(tick);
-    };
-
-    animationFrameId = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [isActive, getRemainingSeconds]);
+  const localSeconds = useRemainingSeconds(getRemainingSeconds, isActive);
 
   if (!isActive) return null;
 
   const WARNING_TEXT_CLASS = 'text-red-600 dark:text-red-400';
 
-  // Compact mode for profile dropdown
+  // compact mode profile
   if (compact) {
     return (
       <button

@@ -26,17 +26,17 @@ const Pagination: React.FC<PaginationProps> = ({
 }) => {
 	const { t } = useTranslation();
 
-	// Guard zero pages.
+	// guard zero pages
 	const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 	
-	// Bounded display range.
+	// bounded display range
 	const startItem = totalItems === 0 ? 0 : currentPage * itemsPerPage + 1;
 	const endItem = Math.min((currentPage + 1) * itemsPerPage, totalItems);
 	
-	// Clamp current page.
+	// clamp current page
 	const validCurrentPage = Math.min(currentPage, totalPages - 1);
 
-	// Page numbers.
+	// page numbers
 	const getPageNumbers = () => {
 		const pages: (number | string)[] = [];
 		const maxVisiblePages = 5;
@@ -72,7 +72,7 @@ const Pagination: React.FC<PaginationProps> = ({
 	return (
 		<div className={`bg-muted/20 px-4 py-3 border-t border-border sm:px-6 ${className}`}>
 			<div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-				{/* Results info */}
+				{/* results info */}
 				<div className="flex items-center">
 					<p className="text-sm text-muted-foreground">
 						{isLoading ? (
@@ -86,9 +86,14 @@ const Pagination: React.FC<PaginationProps> = ({
 									<span className="text-muted-foreground">{t("common.pagination.noResults")}</span>
 								) : (
 									<>
-										{t("common.pagination.showing")} <span className="font-medium text-foreground">{startItem}</span> {t("common.pagination.to")}{" "}
-										<span className="font-medium text-foreground">{endItem}</span> {t("common.pagination.of")}{" "}
-										<span className="font-medium text-foreground">{totalItems}</span> {t("common.pagination.results")}
+										<span className="tabular-nums">
+											{t("common.pagination.range", {
+												start: startItem,
+												end: endItem,
+												total: totalItems,
+												defaultValue: "Showing {{start}}–{{end}} of {{total}}",
+											})}
+										</span>
 									</>
 								)}
 							</>
@@ -97,7 +102,7 @@ const Pagination: React.FC<PaginationProps> = ({
 				</div>
 
 				<div className="flex items-center gap-4">
-					{/* Page size picker. */}
+					{/* page size picker */}
 					<Select
 						value={String(itemsPerPage)}
 						onValueChange={(v) => {
@@ -118,10 +123,10 @@ const Pagination: React.FC<PaginationProps> = ({
 						</SelectContent>
 					</Select>
 					
-					{/* Modern pagination controls */}
+					{/* modern pagination controls */}
 					{totalItems > 0 && (
 						<div className="flex items-center gap-1">
-							{/* Previous button */}
+							{/* previous button */}
 							<button
 								onClick={() => onPageChange(Math.max(0, validCurrentPage - 1))}
 								disabled={validCurrentPage === 0 || isLoading || totalPages <= 1}
@@ -131,7 +136,7 @@ const Pagination: React.FC<PaginationProps> = ({
 								<ChevronLeft className="w-4 h-4 text-muted-foreground group-hover:text-foreground" />
 							</button>
 							
-							{/* Page numbers */}
+							{/* page numbers */}
 							<div className="flex items-center gap-1 mx-1">
 								{getPageNumbers().map((page, index, array) => (
 									typeof page === "string" ? (
@@ -155,7 +160,7 @@ const Pagination: React.FC<PaginationProps> = ({
 								))}
 							</div>
 							
-							{/* Next button */}
+							{/* next button */}
 							<button
 								onClick={() => onPageChange(Math.min(totalPages - 1, validCurrentPage + 1))}
 								disabled={validCurrentPage >= totalPages - 1 || isLoading || totalPages <= 1}
