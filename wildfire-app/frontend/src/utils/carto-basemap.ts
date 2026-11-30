@@ -1,8 +1,8 @@
 const CARTO_BASEMAP_API_KEY =
   import.meta.env.VITE_CARTO_BASEMAP_API_KEY?.trim() ?? "";
 
-/** Return true only for CARTO's public basemap CDN and its subdomains. */
-export function isCartoBasemapUrl(url: string): boolean {
+/** carto cdn only */
+function isCartoBasemapUrl(url: string): boolean {
   try {
     const hostname = new URL(url).hostname.toLowerCase();
     return hostname === "cartocdn.com" || hostname.endsWith(".cartocdn.com");
@@ -11,7 +11,7 @@ export function isCartoBasemapUrl(url: string): boolean {
   }
 }
 
-/** Add the browser-facing CARTO basemap key without changing non-CARTO URLs. */
+/** add carto key */
 export function withCartoBasemapKey(
   url: string,
   apiKey: string = CARTO_BASEMAP_API_KEY,

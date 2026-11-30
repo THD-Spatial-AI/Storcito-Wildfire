@@ -1,4 +1,4 @@
-// Wrapper components that integrate @spatialhub/auth with our app's stores
+// auth store wrappers
 import React from "react";
 import {
 	LoginForm as LibLoginForm,
@@ -17,7 +17,7 @@ import { useTranslation } from "@/i18n";
 
 const IMG = "/images/landing-page";
 
-// Left-hand imagery panel shown beside the login form on the split layout.
+// left-hand imagery panel
 const WildfireSidePanel: React.FC = () => {
 	const { t } = useTranslation();
 	return (
@@ -29,7 +29,7 @@ const WildfireSidePanel: React.FC = () => {
 				className="absolute inset-0 h-full w-full object-cover"
 			/>
 			<div className="absolute inset-0 bg-gradient-to-br from-[#2E2D52]/90 via-[#3B3A66]/80 to-[#56557F]/70" />
-			{/* Dark bottom fade for text contrast */}
+			{/* dark bottom fade */}
 			<div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-[#0b0918] via-[#0b0918]/70 to-transparent" />
 			<div className="relative flex h-full flex-col justify-between p-10 xl:p-14 text-white">
 				<img
@@ -72,7 +72,22 @@ const BrandLogo = (
 	</div>
 );
 
-// LoginForm wrapper that connects to auth store
+// shared auth screen
+const SHARED_LAYOUT_PROPS = {
+	apiBaseUrl: config.api.baseUrl || "/api",
+	appName: BrandLogo,
+	backgroundImageUrl: "/images/landing-page/forest-wildfire.webp",
+	layout: "split" as const,
+	sideContent: <WildfireSidePanel />,
+};
+const SHARED_AUTH_PROPS = {
+	...SHARED_LAYOUT_PROPS,
+	onDocumentTitle: (title: string) => {
+		document.title = title;
+	},
+};
+
+// login form wrapper
 export const LoginForm: React.FC<Partial<LoginFormProps>> = (props) => {
 	const { init } = useAuthStore();
 	const [searchParams] = useSearchParams();
@@ -100,46 +115,28 @@ export const LoginForm: React.FC<Partial<LoginFormProps>> = (props) => {
 					});
 				}}
 				onEnsureCSRF={async () => { await ensureCSRFToken(); }}
-				apiBaseUrl={config.api.baseUrl || "/api"}
-				appName={BrandLogo}
-				backgroundImageUrl="/images/landing-page/forest-wildfire.webp"
-				layout="split"
-				sideContent={<WildfireSidePanel />}
+				{...SHARED_LAYOUT_PROPS}
 				{...props}
 			/>
 		</>
 	);
 };
 
-// RegisterForm wrapper that connects to auth store
+// register form wrapper
 export const RegisterForm: React.FC<Partial<RegisterFormProps>> = (props) => {
 	return (
 		<LibRegisterForm
-			onDocumentTitle={(title) => {
-				document.title = title;
-			}}
-			apiBaseUrl={config.api.baseUrl || "/api"}
-			appName={BrandLogo}
-			backgroundImageUrl="/images/landing-page/forest-wildfire.webp"
-			layout="split"
-			sideContent={<WildfireSidePanel />}
+			{...SHARED_AUTH_PROPS}
 			{...props}
 		/>
 	);
 };
 
-// ForgotPasswordForm wrapper
+// forgot password wrapper
 export const ForgotPasswordForm: React.FC<Partial<ForgotPasswordFormProps>> = (props) => {
 	return (
 		<LibForgotPasswordForm
-			onDocumentTitle={(title) => {
-				document.title = title;
-			}}
-			apiBaseUrl={config.api.baseUrl || "/api"}
-			appName={BrandLogo}
-			backgroundImageUrl="/images/landing-page/forest-wildfire.webp"
-			layout="split"
-			sideContent={<WildfireSidePanel />}
+			{...SHARED_AUTH_PROPS}
 			{...props}
 		/>
 	);

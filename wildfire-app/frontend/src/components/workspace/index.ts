@@ -1,34 +1,24 @@
-/**
- * Workspace module — public API.
- *
- * Import workspace functionality through this barrel. Deep imports
- * into `@/components/workspace/*` subpaths are considered LEGACY and
- * should be migrated to this entry point.
- *
- * See README.md for usage notes.
- */
+/** workspace public api */
 
-// Services
+// services
 export { workspaceService } from './services/workspaceService';
 export type { Workspace } from './services/workspaceService';
 export { groupService } from './services/groupService';
 export type { Group } from './services/groupService';
 
-// Store
+// store
 export { useWorkspaceStore } from './store/workspace-store';
 
-// Utils — group display
+// utils group display
 export {
     getGroupDisplayName,
     getGroupFullDisplayName,
     getGroupDisplayPath,
-    formatGroupName,
 } from './utils/groupUtils';
 
-// Utils — workspace lifecycle
-export { ensureDefaultWorkspace } from './utils/workspaceUtils';
+// utils workspace lifecycle
 
-// UI Components
+// ui components
 export { WorkspaceSelector } from './WorkspaceSelector';
 export { CreateWorkspaceModal } from './CreateWorkspaceModal';
 export { MoveModelModal } from './MoveModelModal';

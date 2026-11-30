@@ -13,6 +13,7 @@ import { Polygon as OLPolygon, Point } from "ol/geom";
 import { EDIT_BADGE_PROPERTY } from "./usePolygonStyles";
 import { platformModifierKeyOnly } from "ol/events/condition";
 import type { StyleLike } from "ol/style/Style";
+import { motionMs } from "@/lib/motion";
 
 const setCursor = (map: Map, cursor: string) => {
   const viewport = map.getViewport();
@@ -53,7 +54,11 @@ interface UsePolygonDrawingOptions {
   bufferDistanceMeters: number;
   recomputeBuffers: (polygons: [number, number][][], distanceMeters?: number) => void;
   onEditRequest?: () => void;
+  /** fit padding px */
+  fitPadding?: [number, number, number, number];
 }
+
+const DEFAULT_FIT_PADDING: [number, number, number, number] = [50, 50, 50, 50];
 
 const getNearStartState = (
   map: Map,
@@ -71,10 +76,10 @@ const getNearStartState = (
   return Math.hypot(startPixel[0] - cursorPixel[0], startPixel[1] - cursorPixel[1]) < snapDistance;
 };
 
-/** Badge hit radius. */
+/** badge hit radius */
 const EDIT_BADGE_HIT_RADIUS = 26;
 
-/** Largest polygon only. */
+/** largest polygon only */
 const markPrimaryEditFeature = (source: VectorSource) => {
   let primary: Feature | null = null;
   let largestArea = -1;
@@ -131,7 +136,10 @@ export const usePolygonDrawing = ({
   bufferDistanceMeters,
   recomputeBuffers,
   onEditRequest,
+  fitPadding = DEFAULT_FIT_PADDING,
 }: UsePolygonDrawingOptions) => {
+  const fitPaddingRef = useRef(fitPadding);
+  fitPaddingRef.current = fitPadding;
   const onPolygonDrawnRef = useRef(onPolygonDrawn);
   const onPolygonModifiedRef = useRef(onPolygonModified);
   const onDrawingChangeRef = useRef(onDrawingChange);
@@ -207,26 +215,21 @@ export const usePolygonDrawing = ({
       recomputeBuffers(allPolygonsRef.current, bufferDistanceRef.current);
     }
 
-    const fitToExtent = () => {
-      if (!vectorSourceRef.current) return;
-      const extent = vectorSourceRef.current.getExtent();
-      if (extent && extent[0] !== Infinity) {
-        map.getView().fit(extent, {
-          padding: [50, 50, 50, 50],
-          duration: 1500,
-          maxZoom: 18,
-        });
-      }
-    };
-
-    fitToExtent();
-    const timer = setTimeout(fitToExtent, 300);
+    // one smooth fly-in
+    const frame = requestAnimationFrame(() => {
+      const extent = vectorSourceRef.current?.getExtent();
+      if (!extent || extent[0] === Infinity) return;
+      map.updateSize();
+      const view = map.getView();
+      view.cancelAnimations();
+      view.fit(extent, { padding: fitPaddingRef.current, duration: motionMs(800), maxZoom: 16 });
+    });
 
     if (disableAfterDraw && !allowMultiple && drawInteractionRef.current) {
       map.removeInteraction(drawInteractionRef.current);
     }
 
-    return () => clearTimeout(timer);
+    return () => cancelAnimationFrame(frame);
   }, [
     allowMultiple,
     bufferDistanceRef,
@@ -248,12 +251,12 @@ export const usePolygonDrawing = ({
       source: vectorSource,
       style: styles.polygonStyle,
       zIndex: 2001,
-      // Declutter with labels.
+      // declutter with labels
       declutter: true,
     });
     map.addLayer(vectorLayer);
 
-    // Hit-test by distance.
+    // hit-test by distance
     const badgePixel = () => {
       const feature = vectorSource.getFeatures().find((f) => f.get(EDIT_BADGE_PROPERTY));
       const geometry = feature?.getGeometry();
@@ -270,7 +273,7 @@ export const usePolygonDrawing = ({
       return distance <= EDIT_BADGE_HIT_RADIUS ? badge.geometry : null;
     };
 
-    // Zoom for editing.
+    // zoom for editing
     const handleBadgeClick = (event: MapBrowserEvent) => {
       const geometry = isOnBadge(event.pixel);
       if (!geometry) return;
@@ -281,7 +284,7 @@ export const usePolygonDrawing = ({
       }
       map.getView().fit(geometry.getExtent(), {
         padding: [60, 60, 60, 60],
-        duration: 400,
+        duration: motionMs(400),
         maxZoom: 17,
       });
     };

@@ -134,6 +134,8 @@
   body,
   #root {
     height: 100%;
+    /* visible area, ipad */
+    height: 100dvh;
     width: 100%;
     overflow: hidden;
     margin: 0;
@@ -721,4 +723,76 @@
 /* no stray tooltips */
 body:has([data-slot="alert-dialog-content"]) [data-slot="tooltip-content"] {
   display: none;
+}
+
+/* high contrast */
+:root.a11y-contrast {
+  --foreground: oklch(0 0 0);
+  --card-foreground: oklch(0 0 0);
+  --muted-foreground: oklch(0.32 0 0);
+  --border: oklch(0.55 0 0);
+  --input: oklch(0.45 0 0);
+  --ring: oklch(0 0 0);
+}
+:root.a11y-contrast.dark {
+  --foreground: oklch(1 0 0);
+  --card-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.9 0 0);
+  --border: oklch(1 0 0 / 45%);
+  --input: oklch(0.7 0 0);
+  --ring: oklch(1 0 0);
+}
+:root.a11y-contrast :focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px;
+}
+
+/* reduce motion */
+:root.a11y-reduce-motion *,
+:root.a11y-reduce-motion *::before,
+:root.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* larger touch targets */
+:root.a11y-large-targets :is(button, [role="button"], [role="menuitem"], [role="tab"], [role="option"], select, summary):not([role="switch"], [role="radio"], [role="checkbox"], [data-compact]) {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+/* bigger switch, same shape */
+:root.a11y-large-targets [role="switch"] {
+  transform: scale(1.4);
+  transform-origin: right center;
+  margin-block: 0.4rem;
+}
+:root.a11y-large-targets input[type="checkbox"],
+:root.a11y-large-targets input[type="radio"],
+:root.a11y-large-targets button:is([role="radio"], [role="checkbox"]):not([data-card]) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* compact: invisible hit area */
+:root.a11y-large-targets [data-compact] {
+  position: relative;
+}
+:root.a11y-large-targets [data-compact]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  transform: translate(-50%, -50%);
+}
+
+/* map backdrop colour */
+.ol-viewport {
+	background-color: #f2efe9;
+}
+.dark .ol-viewport {
+	background-color: #1f2328;
 }

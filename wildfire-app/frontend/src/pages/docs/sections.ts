@@ -29,14 +29,14 @@ import architecture from "./content/architecture.md?raw";
 import installation from "./content/installation.md?raw";
 import contributing from "./content/contributing.md?raw";
 
-export interface DocSection {
+interface DocSection {
   slug: string;
   title: string;
   icon: LucideIcon;
   content: string;
 }
 
-export interface DocGroup {
+interface DocGroup {
   title: string;
   sections: DocSection[];
 }

@@ -14,16 +14,18 @@ interface PolygonDrawerProps {
   clearTrigger?: number;
   initialPolygons?: [number, number][][];
   bufferDistanceMeters?: number;
+  /** fit padding px */
+  fitPadding?: [number, number, number, number];
   disableAfterDraw?: boolean;
   drawingEnabled?: boolean;
   readOnly?: boolean;
 
   enableEditing?: boolean;
-  /** Edit request. */
+  /** edit request */
   onEditRequest?: () => void;
-  /** Region styling. */
+  /** region styling */
   variant?: PolygonVariant;
-  /** Translation labels */
+  /** translation labels */
   labels?: {
     clickToClose?: string;
     start?: string;
@@ -42,6 +44,7 @@ export const PolygonDrawer: FC<PolygonDrawerProps> = ({
   clearTrigger = 0,
   initialPolygons,
   bufferDistanceMeters = 0,
+  fitPadding,
   disableAfterDraw = false,
   drawingEnabled = true,
   readOnly = false,
@@ -78,11 +81,12 @@ export const PolygonDrawer: FC<PolygonDrawerProps> = ({
     bufferSourceRef,
     bufferDistanceRef,
     bufferDistanceMeters,
+    fitPadding,
     recomputeBuffers,
     onEditRequest,
   });
 
-  // Repaint the badge.
+  // repaint the badge
   useEffect(() => {
     vectorSourceRef.current?.changed();
   }, [canEditNow, vectorSourceRef]);

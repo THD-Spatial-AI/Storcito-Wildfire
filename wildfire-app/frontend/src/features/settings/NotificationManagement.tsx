@@ -1,7 +1,30 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Send, CheckCircle2, AlertCircle, Loader2, ChevronDown, Server, Database, Globe, Map, Zap, Check, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Send, CheckCircle2, AlertCircle, Loader2, Server, Database, Globe, Map, Zap } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@spatialhub/ui';
+import { FilterDropdown } from '@/components/ui/FilterDropdown';
 import { notificationsService } from '@/features/notifications/services/notifications';
 import { useTranslation } from '@/i18n';
+
+// shared field style
+const FIELD_CLASS =
+  'h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground hover:border-foreground/20 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30';
+const MESSAGE_MAX = 200;
+
+const pad = (n: number) => n.toString().padStart(2, '0');
+
+// styled time select
+const TimePart = ({ label, value, values, onChange }: { label: string; value: number; values: number[]; onChange: (value: number) => void }) => (
+  <Select value={String(value)} onValueChange={(v) => onChange(Number.parseInt(v))}>
+    <SelectTrigger aria-label={label} className="h-9 w-[4.5rem] bg-background shadow-sm">
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent className="max-h-64">
+      {values.map((v) => (
+        <SelectItem key={v} value={String(v)}>{pad(v)}</SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+);
 
 interface NotificationForm {
   service: string;
@@ -23,15 +46,13 @@ const NotificationManagement: React.FC = () => {
   const [isSending, setIsSending] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [showServiceDropdown, setShowServiceDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const services = [
-    { value: 'webservice', label: t('settings.sendNotification.services.webService'), icon: Globe },
-    { value: 'geoserver', label: t('settings.sendNotification.services.geoServer'), icon: Server },
-    { value: 'database', label: t('settings.sendNotification.services.database'), icon: Database },
-    { value: 'api', label: t('settings.sendNotification.services.api'), icon: Zap },
-    { value: 'map', label: t('settings.sendNotification.services.mapService'), icon: Map },
+    { value: 'webservice', label: t('settings.sendNotification.services.webService'), icon: <Globe className="h-3.5 w-3.5" /> },
+    { value: 'geoserver', label: t('settings.sendNotification.services.geoServer'), icon: <Server className="h-3.5 w-3.5" /> },
+    { value: 'database', label: t('settings.sendNotification.services.database'), icon: <Database className="h-3.5 w-3.5" /> },
+    { value: 'api', label: t('settings.sendNotification.services.api'), icon: <Zap className="h-3.5 w-3.5" /> },
+    { value: 'map', label: t('settings.sendNotification.services.mapService'), icon: <Map className="h-3.5 w-3.5" /> },
   ];
 
   const hours = Array.from({ length: 24 }, (_, i) => i);
@@ -39,18 +60,8 @@ const NotificationManagement: React.FC = () => {
 
   const today = new Date().toISOString().split('T')[0];
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowServiceDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const getTimeString = () => {
-    return `${form.hour.toString().padStart(2, '0')}:${form.minute.toString().padStart(2, '0')}`;
+    return `${pad(form.hour)}:${pad(form.minute)}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -92,155 +103,79 @@ const NotificationManagement: React.FC = () => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const selectedService = services.find(s => s.value === form.service);
   const isFormValid = form.service && form.date && form.message.trim();
 
   return (
-    <div className="space-y-1.5">
-      <form onSubmit={handleSubmit} className="space-y-1.5">
-        {/* Service selection. */}
-        <div className="space-y-1" ref={dropdownRef}>
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowServiceDropdown(!showServiceDropdown)}
-              className={`
-                w-full px-2.5 py-1.5 rounded-md border transition-all duration-200 flex items-center justify-between text-foreground active:scale-[0.99]
-                ${selectedService
-                  ? 'border-gray-900 dark:border-gray-100 bg-gray-50 dark:bg-gray-900' 
-                  : 'border-gray-200 dark:border-gray-700 bg-background hover:border-gray-400 dark:hover:border-gray-500'
-                }
-              `}
-            >
-              <div className="flex items-center gap-2">
-                {selectedService ? (
-                  <>
-                    <selectedService.icon className="w-3.5 h-3.5 text-muted-foreground" />
-                    <span className="text-xs font-medium">{selectedService.label}</span>
-                  </>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{t('settings.sendNotification.selectService')}</span>
-                )}
-              </div>
-              <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${showServiceDropdown ? 'rotate-180' : ''}`} />
-            </button>
-            
-            {showServiceDropdown && (
-              <div className="md-fade-in absolute z-10 w-full mt-1 bg-card border border-gray-200 dark:border-gray-700 rounded-md shadow-lg overflow-hidden">
-                {services.map((service, index) => (
-                  <button
-                    key={service.value}
-                    type="button"
-                    onClick={() => {
-                      handleChange('service', service.value);
-                      setShowServiceDropdown(false);
-                    }}
-                    style={{ animationDelay: `${Math.min(index * 30, 240)}ms` }}
-                    className={`
-                      md-row-in w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150
-                      ${form.service === service.value ? 'bg-gray-50 dark:bg-gray-900' : ''}
-                    `}
-                  >
-                    <div className="flex items-center gap-2">
-                      <service.icon className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="font-medium text-gray-900 dark:text-gray-100">{service.label}</span>
-                    </div>
-                    {form.service === service.value && (
-                      <div className="w-4 h-4 rounded-full bg-gray-900 dark:bg-gray-100 flex items-center justify-center">
-                        <Check className="w-2.5 h-2.5 text-white dark:text-gray-900" />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
+      <div className="space-y-1.5">
+        <span className="text-sm font-medium text-foreground">{t('settings.sendNotification.serviceLabel', 'Affected service')}</span>
+        {/* same as workspace */}
+        <FilterDropdown
+          options={services}
+          value={form.service}
+          onChange={(value) => handleChange('service', value)}
+          placeholder={t('settings.sendNotification.selectService')}
+          className="h-9 w-full"
+        />
+      </div>
 
-        {/* Date and time. */}
-        <div className="flex items-center gap-2">
+      <fieldset className="space-y-1.5">
+        <legend className="text-sm font-medium text-foreground">{t('settings.sendNotification.whenLabel', 'Scheduled for')}</legend>
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
             value={form.date}
             min={today}
             onChange={(e) => handleChange('date', e.target.value)}
-            className="flex-1 px-2.5 py-1.5 text-xs font-medium border border-gray-200 dark:border-gray-700 rounded-md bg-background text-foreground hover:border-gray-400 dark:hover:border-gray-500 focus:border-gray-900 dark:focus:border-gray-100 focus:outline-none transition-colors duration-150"
+            aria-label={t('settings.sendNotification.dateLabel', 'Date')}
+            className={`${FIELD_CLASS} w-auto min-w-[10rem] flex-1`}
           />
-          <div className="flex items-center gap-1 px-2.5 py-1.5 border border-gray-200 dark:border-gray-700 rounded-md bg-background">
-            <Clock className="w-3 h-3 text-muted-foreground" />
-            <select
-              value={form.hour}
-              onChange={(e) => handleChange('hour', Number.parseInt(e.target.value))}
-              className="text-xs font-medium bg-transparent text-foreground focus:outline-none cursor-pointer"
-            >
-              {hours.map(h => (
-                <option key={h} value={h}>{h.toString().padStart(2, '0')}</option>
-              ))}
-            </select>
-            <span className="text-xs text-muted-foreground">:</span>
-            <select
-              value={form.minute}
-              onChange={(e) => handleChange('minute', Number.parseInt(e.target.value))}
-              className="text-xs font-medium bg-transparent text-foreground focus:outline-none cursor-pointer"
-            >
-              {minutes.map(m => (
-                <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
-              ))}
-            </select>
+          {/* hour and minute */}
+          <div className="flex items-center gap-1">
+            <TimePart label={t('settings.sendNotification.hourLabel', 'Hour')} value={form.hour} values={hours} onChange={(v) => handleChange('hour', v)} />
+            <span className="text-sm text-muted-foreground">:</span>
+            <TimePart label={t('settings.sendNotification.minuteLabel', 'Minute')} value={form.minute} values={minutes} onChange={(v) => handleChange('minute', v)} />
           </div>
         </div>
+      </fieldset>
 
-        {/* Message */}
+      <label className="block space-y-1.5">
+        <span className="flex items-baseline justify-between text-sm font-medium text-foreground">
+          {t('settings.sendNotification.messageLabel', 'Message to all users')}
+          <span className="text-xs font-normal tabular-nums text-muted-foreground">{form.message.length} / {MESSAGE_MAX}</span>
+        </span>
         <textarea
           value={form.message}
           onChange={(e) => handleChange('message', e.target.value)}
           placeholder={t('settings.sendNotification.messagePlaceholder')}
-          className="w-full h-16 px-2.5 py-1.5 text-xs border border-gray-200 dark:border-gray-700 rounded-md bg-background text-foreground hover:border-gray-400 dark:hover:border-gray-500 focus:border-gray-900 dark:focus:border-gray-100 focus:outline-none transition-colors duration-150 resize-none placeholder:text-muted-foreground"
-          maxLength={200}
+          className={`${FIELD_CLASS} h-24 resize-none py-2`}
+          maxLength={MESSAGE_MAX}
           required
         />
+      </label>
 
-        {/* Status Messages */}
-        {successMessage && (
-          <div className="md-fade-in flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
-            <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-            <span className="text-xs font-medium text-green-700 dark:text-green-400">{successMessage}</span>
-          </div>
-        )}
+      {successMessage && (
+        <p role="status" className="md-fade-in flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          {successMessage}
+        </p>
+      )}
+      {errorMessage && (
+        <p role="alert" className="md-fade-in flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {errorMessage}
+        </p>
+      )}
 
-        {errorMessage && (
-          <div className="md-fade-in flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-            <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-            <span className="text-xs font-medium text-red-700 dark:text-red-400">{errorMessage}</span>
-          </div>
-        )}
-
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={isSending || !isFormValid}
-          className={`
-            w-full px-2.5 py-1.5 rounded-md border transition-all duration-200 flex items-center justify-center gap-2 text-xs font-medium
-            ${isFormValid && !isSending
-              ? 'border-gray-900 dark:border-gray-100 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-200 hover:shadow-md active:scale-[0.98]'
-              : 'border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed'
-            }
-          `}
-        >
-          {isSending ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>{t('settings.sendNotification.sending')}</span>
-            </>
-          ) : (
-            <>
-              <Send className="w-3.5 h-3.5" />
-              <span>{t('settings.sendNotification.sendNotification')}</span>
-            </>
-          )}
-        </button>
-      </form>
-    </div>
+      <button
+        type="submit"
+        disabled={isSending || !isFormValid}
+        className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        {isSending ? t('settings.sendNotification.sending') : t('settings.sendNotification.sendToAll', 'Send to all users')}
+      </button>
+    </form>
   );
 };
 
