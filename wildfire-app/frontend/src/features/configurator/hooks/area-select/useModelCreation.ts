@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { modelService } from "@/features/model-dashboard";
 import {
@@ -7,13 +7,11 @@ import {
 } from "@/features/model-dashboard";
 import { useWorkspaceStore } from "@/components/workspace";
 import { clampBuffer } from "@/features/configurator/constants/buffer-distance";
-import { dateRangeHasOnlyAvailableDates } from "@/features/configurator/utils/dateAvailability";
-import type { AreaData, UseAreaSelectProps } from "@/features/configurator/types/area-select";
+import type { CalculationMode, UseAreaSelectProps } from "@/features/configurator/types/area-select";
 import {
   asRecord,
   extractPolygonsFromModelCoordinates,
   getAreaInputModeFromConfig,
-  getCalculationModeFromConfig,
   getDateInputValue,
   getSelectedRegionCountryFromConfig,
   getSelectedRegionNameFromConfig,
@@ -23,22 +21,96 @@ import {
 import type { AreaSelectStateApi } from "./useAreaSelectState";
 import type { MapDrawingApi } from "./useMapDrawing";
 
-const SAVE_DELAY_MS = 1200;
-const DASHBOARD_ROUTE = "/app/model-dashboard";
 
-export interface UseModelCreationOptions extends Pick<
+const DASHBOARD_ROUTE = "/app/model-dashboard";
+const resultsRoute = (id: number) => `/app/model-results/${id}`;
+
+// default engine layers
+const DEFAULT_LAYERS = {
+  weather_overlay: true,
+  terrain_analysis: true,
+  historical_fires: true,
+};
+
+// default dynamic mode
+const calculationModeFromConfig = (cfg: Record<string, unknown>): CalculationMode =>
+  asRecord(cfg.parameters)?.calculation_mode === "static" ? "static" : "dynamic";
+
+// region and country
+const resolveLocation = async (
+  polygons: [number, number][][],
+  regionName?: string,
+  regionCountry?: string,
+) => {
+  if (regionName && regionCountry) return { region: regionName, country: regionCountry };
+  const resolved = await lookupRegionForPolygons(polygons);
+  return { region: regionName || resolved.region, country: regionCountry || resolved.country };
+};
+
+interface BuildModelInput {
+  title: string;
+  fromDate: string;
+  toDate: string;
+  calculationMode: CalculationMode;
+  workspaceId?: number;
+  region: string;
+  country: string;
+  polygons: [number, number][][];
+  bufferDistance: number;
+  areaInputMode: string;
+  uploadedGeoJsonName?: string;
+  regionName?: string;
+  regionCountry?: string;
+  originalConfig?: Record<string, unknown>;
+}
+
+// model payload
+const buildModelData = (input: BuildModelInput) => {
+  const isRegion = input.areaInputMode === "region";
+  return {
+    title: input.title,
+    from_date: input.fromDate,
+    to_date: input.toDate,
+    workspace_id: input.workspaceId,
+    region: input.region,
+    country: input.country,
+    coordinates: {
+      type: "MultiPolygon",
+      coordinates: input.polygons.map((polygon) => [polygon]),
+    },
+    config: {
+      ...(input.originalConfig ?? {}),
+      buffer_distance: input.bufferDistance,
+      parameters: {
+        ...(asRecord(input.originalConfig?.parameters) ?? {}),
+        calculation_mode: input.calculationMode,
+        optional_layers: DEFAULT_LAYERS,
+        // use nightly map
+        force_compute: false,
+      },
+      area_input: {
+        method: input.areaInputMode,
+        uploaded_geojson_name: input.uploadedGeoJsonName ?? null,
+        selected_region_name: isRegion ? (input.regionName ?? null) : null,
+        selected_region_country: isRegion ? (input.regionCountry ?? null) : null,
+      },
+    } as Record<string, unknown>,
+  };
+};
+
+interface UseModelCreationOptions extends Pick<
   UseAreaSelectProps,
-  "onAreaSelected" | "onCancel" | "editMode" | "existingModelId"
+  "onCancel" | "editMode" | "existingModelId"
 > {
   state: AreaSelectStateApi;
   drawing: MapDrawingApi;
   onError?: (message: string) => void;
-  /** Translated fallbacks. */
+  /** translated fallbacks */
   errorMessages?: {
     save?: string;
     create?: string;
-    uploadInputs?: string;
     startCalculation?: string;
+    customArea?: string;
   };
 }
 
@@ -55,7 +127,6 @@ const describeError = (error: unknown, fallback: string): string => {
 export const useModelCreation = ({
   state,
   drawing,
-  onAreaSelected,
   onCancel,
   editMode = false,
   existingModelId,
@@ -71,6 +142,8 @@ export const useModelCreation = ({
   const currentWorkspace = useWorkspaceStore((s) => s.currentWorkspace);
 
   const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
+  const [savingAction, setSavingAction] = useState<"save" | "run" | null>(null);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
 
   const {
@@ -79,27 +152,18 @@ export const useModelCreation = ({
     toDate,
     bufferDistance,
     calculationMode,
-    usePrecomputed,
-    availablePrecomputedDates,
-    availableStaticDates,
-    availableDynamicDates,
+    dateSelectionValid,
     areaInputMode,
     uploadedGeoJsonName,
     originalConfig,
-    optionalLayers,
-    stationDataFile,
-    dtmFile,
     setModelName,
     setBufferDistanceRaw,
-    setCalculationMode,
     setOriginalConfig,
     setAreaInputModeRaw,
     setUploadedGeoJsonName,
     setFromDate,
     setToDate,
-    setOptionalLayers,
-    setStoredStationDataName,
-    setStoredDtmName,
+    setCalculationModeRaw,
   } = state;
 
   const {
@@ -114,7 +178,7 @@ export const useModelCreation = ({
     isResolvingRegion,
   } = drawing;
 
-  // ── Edit-mode load ────────────────────────────────────────────────
+  // edit-mode load
   useEffect(() => {
     if (!editMode || !modelId) return;
     let cancelled = false;
@@ -128,45 +192,23 @@ export const useModelCreation = ({
         const cfg = asRecord(model.config);
         if (cfg) {
           setOriginalConfig(cfg);
-          const rawBuffer = cfg.buffer_distance;
-          if (typeof rawBuffer === "number") {
-            setBufferDistanceRaw(clampBuffer(rawBuffer));
+          if (typeof cfg.buffer_distance === "number") {
+            setBufferDistanceRaw(clampBuffer(cfg.buffer_distance));
           }
+          const loadedAreaMode = getAreaInputModeFromConfig(cfg);
+          if (loadedAreaMode) setAreaInputModeRaw(loadedAreaMode);
+          const loadedGeoJsonName = getUploadedGeoJsonNameFromConfig(cfg);
+          if (loadedGeoJsonName) setUploadedGeoJsonName(loadedGeoJsonName);
+          setSelectedRegionName(getSelectedRegionNameFromConfig(cfg));
+          setSelectedRegionCountry(getSelectedRegionCountryFromConfig(cfg));
+          setCalculationModeRaw(calculationModeFromConfig(cfg));
         }
-        const loadedAreaMode = cfg ? getAreaInputModeFromConfig(cfg) : undefined;
-        if (loadedAreaMode) setAreaInputModeRaw(loadedAreaMode);
-        const loadedGeoJsonName = cfg ? getUploadedGeoJsonNameFromConfig(cfg) : undefined;
-        if (loadedGeoJsonName) setUploadedGeoJsonName(loadedGeoJsonName);
-        const loadedRegionName = cfg ? getSelectedRegionNameFromConfig(cfg) : undefined;
-        setSelectedRegionName(loadedRegionName);
-        const loadedRegionCountry = cfg ? getSelectedRegionCountryFromConfig(cfg) : undefined;
-        setSelectedRegionCountry(loadedRegionCountry);
-        const loadedCalculationMode = cfg ? getCalculationModeFromConfig(cfg) : undefined;
-        if (loadedCalculationMode) setCalculationMode(loadedCalculationMode);
-        const loadedParameters = cfg ? asRecord(cfg.parameters) : undefined;
-        const loadedOptional = loadedParameters
-          ? asRecord(loadedParameters.optional_layers)
-          : undefined;
-        if (loadedOptional) {
-          setOptionalLayers({
-            weather_overlay: Boolean(loadedOptional.weather_overlay),
-            terrain_analysis: Boolean(loadedOptional.terrain_analysis),
-            historical_fires: Boolean(loadedOptional.historical_fires),
-          });
+        const loadedFrom = getDateInputValue(model.from_date) ?? getDateInputValue(model.to_date);
+        const loadedTo = getDateInputValue(model.to_date) ?? loadedFrom;
+        if (loadedFrom && loadedTo) {
+          setFromDate(loadedFrom);
+          setToDate(loadedTo);
         }
-        const loadedUserInputs = cfg ? asRecord(cfg.user_inputs) : undefined;
-        if (loadedUserInputs) {
-          if (typeof loadedUserInputs.station_data === "string") {
-            setStoredStationDataName(loadedUserInputs.station_data);
-          }
-          if (typeof loadedUserInputs.dtm === "string") {
-            setStoredDtmName(loadedUserInputs.dtm);
-          }
-        }
-        const loadedFromDate = getDateInputValue(model.from_date);
-        if (loadedFromDate) setFromDate(loadedFromDate);
-        const loadedToDate = getDateInputValue(model.to_date);
-        if (loadedToDate) setToDate(loadedToDate);
         const polys = extractPolygonsFromModelCoordinates(model.coordinates);
         if (polys.length > 0) setLoadedCoordinates(polys);
       } catch {
@@ -187,7 +229,6 @@ export const useModelCreation = ({
     }
   }, [editMode, loadedCoordinates, setAllPolygons]);
 
-  // Save / cancel.────────────────
   const handleCancel = useCallback((): void => {
     if (onCancel) {
       onCancel();
@@ -196,178 +237,118 @@ export const useModelCreation = ({
     navigate(DASHBOARD_ROUTE);
   }, [onCancel, navigate]);
 
-  const handleSave = useCallback(
-    async (opts?: { runAfterSave?: boolean }): Promise<void> => {
-      if (!fromDate || !toDate || !modelName.trim() || allPolygons.length === 0) return;
-      if (calculationMode === "static" && fromDate !== toDate) return;
-      if (calculationMode === "static" && !availableStaticDates.includes(fromDate)) return;
-      if (calculationMode === "dynamic" && fromDate > toDate) return;
-      if (
-        calculationMode === "dynamic" &&
-        !dateRangeHasOnlyAvailableDates(fromDate, toDate, availableDynamicDates)
-      )
-        return;
-      if (areaInputMode === "region" && (!selectedRegionName || isResolvingRegion)) return;
-      setIsSaving(true);
-      try {
-        await new Promise((resolve) => setTimeout(resolve, SAVE_DELAY_MS));
-        const areaData: AreaData = {
-          fromDate,
-          toDate,
-          bufferDistance,
-          calculationMode,
-          usePrecomputed,
-          modelName: modelName.trim(),
-          timestamp: new Date().toISOString(),
-        };
+  const regionPending = areaInputMode === "region" && (!selectedRegionName || isResolvingRegion);
+  const canSave = dateSelectionValid && allPolygons.length > 0 && !regionPending;
 
-        if (onAreaSelected) {
-          onAreaSelected(areaData);
-          return;
-        }
+  // save, maybe run
+  const persist = useCallback(async (run: boolean): Promise<void> => {
+    // one save time
+    if (!canSave || savingRef.current) return;
+    savingRef.current = true;
+    setIsSaving(true);
+    setSavingAction(run ? "run" : "save");
+    try {
+      const { region, country } = await resolveLocation(
+        allPolygons,
+        areaInputMode === "region" ? selectedRegionName : undefined,
+        areaInputMode === "region" ? selectedRegionCountry : undefined,
+      );
 
-        const coordinatesGeoJSON = {
-          type: "MultiPolygon",
-          coordinates: allPolygons.map((polygon) => [polygon]),
-        };
+      const areaLabel =
+        (areaInputMode === "region" && selectedRegionName) || region || (errorMessages?.customArea ?? "Custom area");
+      // name or area
+      const title = modelName.trim() || areaLabel;
+      const modelData = buildModelData({
+        title,
+        fromDate,
+        toDate,
+        calculationMode,
+        workspaceId: currentWorkspace?.id,
+        region,
+        country,
+        polygons: allPolygons,
+        bufferDistance,
+        areaInputMode,
+        uploadedGeoJsonName,
+        regionName: selectedRegionName,
+        regionCountry: selectedRegionCountry,
+        originalConfig,
+      });
 
-        let region = areaInputMode === "region" ? (selectedRegionName ?? "") : "";
-        let country = areaInputMode === "region" ? (selectedRegionCountry ?? "") : "";
-        if (!region || !country) {
-          const resolvedLocation = await lookupRegionForPolygons(allPolygons);
-          region ||= resolvedLocation.region;
-          country ||= resolvedLocation.country;
-        }
-        const originalParameters = asRecord(originalConfig?.parameters);
-
-        const modelData = {
-          title: areaData.modelName,
-          from_date: areaData.fromDate,
-          to_date: areaData.toDate,
-          workspace_id: currentWorkspace?.id,
-          region,
-          country,
-          coordinates: coordinatesGeoJSON,
-          config: {
-            ...(originalConfig ?? {}),
-            buffer_distance: areaData.bufferDistance,
-            parameters: {
-              ...(originalParameters ?? {}),
-              calculation_mode: areaData.calculationMode,
-              optional_layers: optionalLayers,
-              // Off: compute fresh.
-              force_compute: !(
-                areaData.usePrecomputed &&
-                areaData.calculationMode === "dynamic" &&
-                fromDate === toDate &&
-                availablePrecomputedDates.includes(fromDate)
-              ),
-            },
-            area_input: {
-              method: areaInputMode,
-              uploaded_geojson_name: uploadedGeoJsonName ?? null,
-              selected_region_name:
-                areaInputMode === "region" ? (selectedRegionName ?? null) : null,
-              selected_region_country:
-                areaInputMode === "region" ? (selectedRegionCountry ?? null) : null,
-            },
-          } as Record<string, unknown>,
-        };
-
-        let savedModelId: number | undefined;
-        if (editMode && modelId) {
-          await updateModelMutation.mutateAsync({ id: modelId, data: modelData });
-          savedModelId = modelId;
-        } else {
-          const created = await createModelMutation.mutateAsync(modelData);
-          savedModelId = created?.data?.id;
-        }
-
-        // Upload optional inputs.
-        if (savedModelId && (stationDataFile || dtmFile)) {
-          try {
-            await modelService.uploadModelInputs(savedModelId, {
-              stationData: stationDataFile,
-              dtm: dtmFile,
-            });
-          } catch (error) {
-            onError?.(
-              describeError(
-                error,
-                errorMessages?.uploadInputs ??
-                  "The model was saved, but its input files could not be uploaded."
-              )
-            );
-          }
-        }
-
-        if (opts?.runAfterSave && savedModelId) {
-          try {
-            await modelService.startCalculation(savedModelId);
-          } catch (error) {
-            onError?.(
-              describeError(
-                error,
-                errorMessages?.startCalculation ??
-                  "The model was saved, but the calculation could not be started."
-              )
-            );
-          }
-        }
-
+      let savedModelId: number | undefined;
+      if (editMode && modelId) {
+        await updateModelMutation.mutateAsync({ id: modelId, data: modelData });
+        savedModelId = modelId;
+      } else {
+        const created = await createModelMutation.mutateAsync(modelData);
+        savedModelId = created?.data?.id;
+      }
+      if (!savedModelId || !run) {
         navigate(DASHBOARD_ROUTE, { state: { workspaceId: currentWorkspace?.id } });
+        return;
+      }
+
+      try {
+        await modelService.startCalculation(savedModelId);
       } catch (error) {
-        // Surface save errors.
         onError?.(
           describeError(
             error,
-            editMode
-              ? errorMessages?.save ?? "The model could not be saved. Please try again."
-              : errorMessages?.create ?? "The model could not be created. Please try again."
+            errorMessages?.startCalculation ??
+              "The model was saved, but the map could not be prepared."
           )
         );
-      } finally {
-        setIsSaving(false);
+        navigate(DASHBOARD_ROUTE, { state: { workspaceId: currentWorkspace?.id } });
+        return;
       }
-    },
-    [
-      fromDate,
-      toDate,
-      modelName,
-      bufferDistance,
-      calculationMode,
-      usePrecomputed,
-      availablePrecomputedDates,
-      availableStaticDates,
-      availableDynamicDates,
-      editMode,
-      modelId,
-      onAreaSelected,
-      allPolygons,
-      areaInputMode,
-      uploadedGeoJsonName,
-      selectedRegionName,
-      selectedRegionCountry,
-      isResolvingRegion,
-      currentWorkspace?.id,
-      originalConfig,
-      optionalLayers,
-      stationDataFile,
-      dtmFile,
-      updateModelMutation,
-      createModelMutation,
-      navigate,
-      onError,
-      errorMessages,
-    ]
-  );
+
+      navigate(resultsRoute(savedModelId));
+    } catch (error) {
+      onError?.(
+        describeError(
+          error,
+          editMode
+            ? errorMessages?.save ?? "The model could not be saved. Please try again."
+            : errorMessages?.create ?? "The model could not be created. Please try again."
+        )
+      );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+      setSavingAction(null);
+    }
+  }, [
+    canSave,
+    fromDate,
+    toDate,
+    calculationMode,
+    modelName,
+    bufferDistance,
+    editMode,
+    modelId,
+    allPolygons,
+    areaInputMode,
+    uploadedGeoJsonName,
+    selectedRegionName,
+    selectedRegionCountry,
+    currentWorkspace?.id,
+    originalConfig,
+    updateModelMutation,
+    createModelMutation,
+    navigate,
+    onError,
+    errorMessages,
+  ]);
+
+  const handleSave = useCallback(() => persist(true), [persist]);
+  const handleSaveOnly = useCallback(() => persist(false), [persist]);
 
   return {
     isSaving,
+    savingAction,
     isLoadingModel,
     handleSave,
+    handleSaveOnly,
     handleCancel,
   };
 };
-
-export type ModelCreationApi = ReturnType<typeof useModelCreation>;

@@ -1,5 +1,5 @@
 import { geocodingService } from '@/features/interactive-map';
-import type { AreaInputMode, CalculationMode } from '@/features/configurator/types/area-select';
+import type { AreaInputMode } from '@/features/configurator/types/area-select';
 
 const stripClosingPoint = (ring: [number, number][]): [number, number][] => {
     if (ring.length < 2) return ring;
@@ -78,12 +78,6 @@ export const getSelectedRegionNameFromConfig = (config: Record<string, unknown>)
 export const getSelectedRegionCountryFromConfig = (config: Record<string, unknown>): string | undefined => {
     const areaInput = asRecord(config.area_input);
     return typeof areaInput?.selected_region_country === 'string' ? areaInput.selected_region_country : undefined;
-};
-
-export const getCalculationModeFromConfig = (config: Record<string, unknown>): CalculationMode | undefined => {
-    const parameters = asRecord(config.parameters);
-    const mode = parameters?.calculation_mode;
-    return mode === 'static' || mode === 'dynamic' ? mode : undefined;
 };
 
 export const getDateInputValue = (value: unknown): string | undefined => {
