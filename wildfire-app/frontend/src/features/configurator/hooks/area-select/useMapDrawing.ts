@@ -1,9 +1,25 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { extractPolygonsFromGeoJSON } from './utils';
 import type { AreaSelectStateApi } from './useAreaSelectState';
 import type { AdministrativeRegionResult } from '@/features/interactive-map';
 
-export interface UseMapDrawingOptions {
+/** one picked boundary */
+export interface SelectedRegion {
+    id: string;
+    name: string;
+    country?: string;
+    polygons: [number, number][][];
+    /** ids containing boundaries */
+    ancestors: string[];
+}
+
+export interface RegionSelectOptions {
+    /** click removes area */
+    toggle?: boolean;
+    ancestors?: string[];
+}
+
+interface UseMapDrawingOptions {
     state: AreaSelectStateApi;
 }
 
@@ -21,13 +37,27 @@ export const useMapDrawing = ({ state }: UseMapDrawingOptions) => {
     const [selectedRegionCountry, setSelectedRegionCountry] = useState<string | undefined>();
     const [isResolvingRegion, setIsResolvingRegion] = useState(false);
     const [regionSelectionError, setRegionSelectionError] = useState<string | undefined>();
+    const [selectedRegions, setSelectedRegionsState] = useState<SelectedRegion[]>([]);
+
+    // latest values ref
+    const regionsRef = useRef<SelectedRegion[]>([]);
+    const polygonsRef = useRef(allPolygons);
+    polygonsRef.current = allPolygons;
+    const nameRef = useRef(selectedRegionName);
+    nameRef.current = selectedRegionName;
+
+    const setSelectedRegions = useCallback((regions: SelectedRegion[]) => {
+        regionsRef.current = regions;
+        setSelectedRegionsState(regions);
+    }, []);
 
     const resetRegionSelection = useCallback(() => {
+        setSelectedRegions([]);
         setSelectedRegionName(undefined);
         setSelectedRegionCountry(undefined);
         setIsResolvingRegion(false);
         setRegionSelectionError(undefined);
-    }, []);
+    }, [setSelectedRegions]);
 
     const handlePolygonDrawn = useCallback(
         async (_coordinates: [number, number][], polygons: [number, number][][]) => {
@@ -78,26 +108,68 @@ export const useMapDrawing = ({ state }: UseMapDrawingOptions) => {
         setRegionSelectionError(undefined);
     }, []);
 
-    const handleRegionSelected = useCallback(
-        (region: AdministrativeRegionResult) => {
-            const polygons = extractPolygonsFromGeoJSON(region.geojson);
-            if (polygons.length === 0) {
-                setIsResolvingRegion(false);
-                setRegionSelectionError('The selected region did not contain a usable Polygon or MultiPolygon boundary.');
+    // show picked regions
+    const applyRegions = useCallback(
+        (regions: SelectedRegion[]) => {
+            setSelectedRegions(regions);
+            if (regions.length === 0) {
+                setAllPolygons([]);
+                setLoadedCoordinates(undefined);
+                setSelectedRegionName(undefined);
+                setSelectedRegionCountry(undefined);
+                setClearTrigger((prev) => prev + 1);
                 return;
             }
-
+            const polygons = regions.flatMap((region) => region.polygons);
             setAreaInputModeRaw('region');
             setUploadedGeoJsonName(undefined);
             setGeoJsonUploadError(undefined);
-            setSelectedRegionName(region.name);
-            setSelectedRegionCountry(region.country || undefined);
-            setRegionSelectionError(undefined);
-            setIsResolvingRegion(false);
+            setSelectedRegionName(regions.map((region) => region.name).join(', '));
+            setSelectedRegionCountry(regions[0].country);
             setLoadedCoordinates(polygons);
             setAllPolygons(polygons);
         },
-        [setAreaInputModeRaw, setGeoJsonUploadError, setUploadedGeoJsonName],
+        [setAreaInputModeRaw, setGeoJsonUploadError, setSelectedRegions, setUploadedGeoJsonName],
+    );
+
+    const handleRegionSelected = useCallback(
+        (region: AdministrativeRegionResult, options: RegionSelectOptions = {}) => {
+            const polygons = extractPolygonsFromGeoJSON(region.geojson);
+            setIsResolvingRegion(false);
+            if (polygons.length === 0) {
+                setRegionSelectionError('The selected region did not contain a usable Polygon or MultiPolygon boundary.');
+                return;
+            }
+            setRegionSelectionError(undefined);
+
+            let current = regionsRef.current;
+            // saved area
+            if (current.length === 0 && nameRef.current && polygonsRef.current.length > 0) {
+                current = [{ id: 'saved', name: nameRef.current, polygons: polygonsRef.current, ancestors: [] }];
+            }
+            if (options.toggle && current.some((item) => item.id === region.id)) {
+                applyRegions(current.filter((item) => item.id !== region.id));
+                return;
+            }
+            const ancestors = options.ancestors ?? [];
+            // skip child overlaps
+            const kept = current.filter(
+                (item) =>
+                    item.id !== region.id &&
+                    !ancestors.includes(item.id) &&
+                    !item.ancestors.includes(region.id),
+            );
+            applyRegions([
+                ...kept,
+                { id: region.id, name: region.name, country: region.country || undefined, polygons, ancestors },
+            ]);
+        },
+        [applyRegions],
+    );
+
+    const removeRegion = useCallback(
+        (id: string) => applyRegions(regionsRef.current.filter((item) => item.id !== id)),
+        [applyRegions],
     );
 
     const handleRegionSelectionError = useCallback((message: string) => {
@@ -123,6 +195,8 @@ export const useMapDrawing = ({ state }: UseMapDrawingOptions) => {
         setAllPolygons,
         loadedCoordinates,
         setLoadedCoordinates,
+        selectedRegions,
+        removeRegion,
         selectedRegionName,
         setSelectedRegionName,
         selectedRegionCountry,

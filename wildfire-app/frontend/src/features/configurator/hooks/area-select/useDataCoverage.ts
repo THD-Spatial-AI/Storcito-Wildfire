@@ -3,22 +3,15 @@ import GeoJSON from "ol/format/GeoJSON";
 import type Geometry from "ol/geom/Geometry";
 import type { Coordinate } from "ol/coordinate";
 
-import {
-  webservicesService,
-  type StorcitoCoverageFeatureCollection,
-} from "@/features/admin-dashboard";
+import type { StorcitoCoverageFeatureCollection } from "@/features/admin-dashboard";
+import { loadEffectiveCoverage } from "@/features/area-access";
 
-// Fetched once, shared.
-let coveragePromise: Promise<StorcitoCoverageFeatureCollection | null> | null = null;
-
-export const loadDataCoverage = () => {
-  coveragePromise ??= webservicesService.getAvailableDataCoverage().catch(() => null);
-  return coveragePromise;
-};
+// user area aware
+const loadDataCoverage = () => loadEffectiveCoverage().catch(() => null);
 
 interface DataCoverage {
   containsCoordinate: (coordinate: Coordinate) => boolean | null;
-  /** Covered region names. */
+  /** covered region names */
   coverageNames: string[];
 }
 
@@ -30,7 +23,7 @@ const readName = (properties: Record<string, unknown> | undefined) => {
   return null;
 };
 
-/** Coverage as geometry. */
+/** coverage as geometry */
 export const useDataCoverage = (): DataCoverage => {
   const [coverage, setCoverage] = useState<StorcitoCoverageFeatureCollection | null>(null);
   const geometriesRef = useRef<Geometry[]>([]);
