@@ -1,31 +1,51 @@
 import { useCallback, useEffect, useState } from "react";
 import { settingsService } from "@/features/settings";
-import {
-  DEFAULT_BUFFER_DISTANCE,
-  clampBuffer,
-} from "@/features/configurator/constants/buffer-distance";
-import {
-  DUMMY_DYNAMIC_DATES,
-  DUMMY_PRECOMPUTED_DATES,
-  DUMMY_STATIC_DATES,
-  dummyDatesEnabled,
-} from "@/features/configurator/utils/dummyDates";
+import { DEFAULT_BUFFER_DISTANCE } from "@/features/configurator/constants/buffer-distance";
 import { webservicesService } from "@/features/admin-dashboard";
 import type {
   AreaInputMode,
   CalculationMode,
   DateRangeSelection,
 } from "@/features/configurator/types/area-select";
-import type { OptionalLayerKey } from "@/features/configurator/region-selector/components/layers/types";
-import { readDtmPreview } from "@/features/configurator/utils/dtmFootprint";
 
-const DEFAULT_OPTIONAL_LAYERS: Record<OptionalLayerKey, boolean> = {
-  weather_overlay: true,
-  terrain_analysis: true,
-  historical_fires: true,
+const formatDate = ({ year, month, day }: { year: number; month: number; day: number }) =>
+  `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+// fire season october
+const inFireSeason = (day: string) => {
+  const month = Number(day.slice(5, 7));
+  return month >= 5 && month <= 10;
 };
 
-export interface UseAreaSelectStateOptions {
+const uniqueSorted = (dates: string[]) => [...new Set(dates)].filter(inFireSeason).sort();
+
+// each start day
+export const daysBetween = (start: string, end: string): string[] => {
+  const days: string[] = [];
+  const cursor = new Date(`${start}T00:00:00Z`);
+  const stop = new Date(`${end}T00:00:00Z`);
+  while (cursor <= stop && days.length < 400) {
+    days.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return days;
+};
+
+// picked dates fit
+const isDateSelectionValid = (
+  mode: CalculationMode,
+  fromDate: string,
+  toDate: string,
+  staticDates: string[],
+  dynamicDates: string[],
+) => {
+  if (!fromDate || !toDate || fromDate > toDate) return false;
+  if (mode === "static") return fromDate === toDate && staticDates.includes(fromDate);
+  const available = new Set(dynamicDates);
+  return daysBetween(fromDate, toDate).every((day) => available.has(day));
+};
+
+interface UseAreaSelectStateOptions {
   editMode: boolean;
 }
 
@@ -34,123 +54,23 @@ export const useAreaSelectState = ({ editMode }: UseAreaSelectStateOptions) => {
   const [fromDate, setFromDate] = useState<string>("");
   const [toDate, setToDate] = useState<string>("");
   const [bufferDistance, setBufferDistanceRaw] = useState<number>(DEFAULT_BUFFER_DISTANCE);
-  const [calculationMode, setCalculationMode] = useState<CalculationMode>("static");
-  const [usePrecomputed, setUsePrecomputed] = useState(true);
-  const [availableStaticDates, setAvailableStaticDates] = useState<string[]>([]);
-  const [availableDynamicDates, setAvailableDynamicDates] = useState<string[]>([]);
   const [availablePrecomputedDates, setAvailablePrecomputedDates] = useState<string[]>([]);
-  const [isLoadingStaticDates, setIsLoadingStaticDates] = useState(true);
-  const [isLoadingDynamicDates, setIsLoadingDynamicDates] = useState(true);
-  const [staticDatesError, setStaticDatesError] = useState<string | undefined>();
-  const [dynamicDatesError, setDynamicDatesError] = useState<string | undefined>();
+  const [availableDates, setAvailableDates] = useState<string[]>([]);
+  const [availableStaticDates, setAvailableStaticDates] = useState<string[]>([]);
+  const [calculationMode, setCalculationModeRaw] = useState<CalculationMode>("dynamic");
+  const [isLoadingDates, setIsLoadingDates] = useState(true);
   const [originalConfig, setOriginalConfig] = useState<Record<string, unknown> | undefined>(
     undefined
   );
 
-  const [areaInputMode, setAreaInputModeRaw] = useState<AreaInputMode>("draw");
+  const [areaInputMode, setAreaInputModeRaw] = useState<AreaInputMode>("region");
   const [uploadedGeoJsonName, setUploadedGeoJsonName] = useState<string | undefined>();
   const [geoJsonUploadError, setGeoJsonUploadError] = useState<string | undefined>();
-
-  const [optionalLayers, setOptionalLayersState] = useState<Record<OptionalLayerKey, boolean>>(
-    () => ({ ...DEFAULT_OPTIONAL_LAYERS })
-  );
-  const setOptionalLayers = useCallback((value: Record<OptionalLayerKey, boolean>) => {
-    setOptionalLayersState({ ...DEFAULT_OPTIONAL_LAYERS, ...value });
-  }, []);
-  const toggleOptionalLayer = useCallback((key: OptionalLayerKey) => {
-    setOptionalLayersState((prev) => ({ ...prev, [key]: !prev[key] }));
-  }, []);
-
-  // Optional per-model data uploads
-  const [stationDataFile, setStationDataFileRaw] = useState<File | null>(null);
-  const [stationDataName, setStationDataName] = useState<string | undefined>();
-  const [stationDataError, setStationDataError] = useState<string | undefined>();
-  const [dtmFile, setDtmFileRaw] = useState<File | null>(null);
-  const [dtmName, setDtmName] = useState<string | undefined>();
-  const [dtmError, setDtmError] = useState<string | undefined>();
-  const [dtmFootprint, setDtmFootprint] = useState<[number, number][] | undefined>();
-  const [dtmImageUrl, setDtmImageUrl] = useState<string | undefined>();
-  const [dtmImageExtent, setDtmImageExtent] = useState<
-    [number, number, number, number] | undefined
-  >();
-  const [dtmProcessing, setDtmProcessing] = useState(false);
-
-  const setStationDataFile = useCallback((file: File | null) => {
-    if (!file) {
-      setStationDataFileRaw(null);
-      setStationDataName(undefined);
-      setStationDataError(undefined);
-      return;
-    }
-    if (!/\.(xlsx|xls|csv|txt)$/i.test(file.name)) {
-      setStationDataError("Use an Excel (.xlsx/.xls) or CSV (.csv) file.");
-      return;
-    }
-    setStationDataError(undefined);
-    setStationDataFileRaw(file);
-    setStationDataName(file.name);
-  }, []);
-
-  const setStoredStationDataName = useCallback((name?: string) => {
-    setStationDataFileRaw(null);
-    setStationDataName(name);
-    setStationDataError(undefined);
-  }, []);
-
-  const setDtmFile = useCallback((file: File | null) => {
-    if (!file) {
-      setDtmFileRaw(null);
-      setDtmName(undefined);
-      setDtmError(undefined);
-      setDtmFootprint(undefined);
-      setDtmImageUrl(undefined);
-      setDtmImageExtent(undefined);
-      return;
-    }
-    if (!/\.(tif|tiff)$/i.test(file.name)) {
-      setDtmError("Use a GeoTIFF (.tif/.tiff) elevation raster.");
-      return;
-    }
-    setDtmError(undefined);
-    setDtmFileRaw(file);
-    setDtmName(file.name);
-    setDtmFootprint(undefined);
-    setDtmImageUrl(undefined);
-    setDtmImageExtent(undefined);
-    setDtmProcessing(true);
-    void readDtmPreview(file)
-      .then((preview) => {
-        if (!preview) {
-          setDtmError("Could not read this GeoTIFF’s coverage/CRS; map preview is unavailable.");
-          return;
-        }
-        if (preview.footprint) setDtmFootprint(preview.footprint);
-        if (preview.imageDataUrl && preview.imageExtent3857) {
-          setDtmImageUrl(preview.imageDataUrl);
-          setDtmImageExtent(preview.imageExtent3857);
-        }
-      })
-      .finally(() => setDtmProcessing(false));
-  }, []);
-
-  const setStoredDtmName = useCallback((name?: string) => {
-    setDtmFileRaw(null);
-    setDtmName(name);
-    setDtmError(undefined);
-    setDtmFootprint(undefined);
-    setDtmImageUrl(undefined);
-    setDtmImageExtent(undefined);
-    setDtmProcessing(false);
-  }, []);
 
   const [isDrawing, setIsDrawing] = useState(false);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
   const [showAreaSelectTour, setShowAreaSelectTour] = useState(false);
-
-  const setBufferDistance = useCallback((value: number) => {
-    setBufferDistanceRaw(clampBuffer(value));
-  }, []);
 
   const setAreaInputMode = useCallback((mode: AreaInputMode) => {
     setAreaInputModeRaw(mode);
@@ -158,79 +78,82 @@ export const useAreaSelectState = ({ editMode }: UseAreaSelectStateOptions) => {
   }, []);
 
   const handleUpdateRange = useCallback((e: DateRangeSelection) => {
-    const formatDate = ({ year, month, day }: { year: number; month: number; day: number }) =>
-      `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     setFromDate(formatDate(e.start));
     setToDate(formatDate(e.end));
   }, []);
 
+  // days with maps
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        setIsLoadingStaticDates(true);
-        setIsLoadingDynamicDates(true);
-        setStaticDatesError(undefined);
-        setDynamicDatesError(undefined);
-        const [staticDates, dynamicDates, precomputedDates] = await Promise.all([
-          webservicesService.getAvailableStaticDates(),
-          webservicesService.getAvailableDynamicDates(),
-          webservicesService.getAvailablePrecomputedDates().catch(() => []),
-        ]);
-        if (!cancelled) {
-          const useDummy = dummyDatesEnabled();
-          const withFallback = (dates: string[], fallback: () => string[]) =>
-            dates.length === 0 && useDummy ? fallback() : dates;
-
-          setAvailableStaticDates([...new Set(withFallback(staticDates, DUMMY_STATIC_DATES))].sort());
-          setAvailableDynamicDates([...new Set(withFallback(dynamicDates, DUMMY_DYNAMIC_DATES))].sort());
-          setAvailablePrecomputedDates(
-            [...new Set(withFallback(precomputedDates, DUMMY_PRECOMPUTED_DATES))].sort(),
-          );
-        }
-      } catch {
-        if (!cancelled) {
-          if (dummyDatesEnabled()) {
-            setAvailableStaticDates(DUMMY_STATIC_DATES());
-            setAvailableDynamicDates(DUMMY_DYNAMIC_DATES());
-            setAvailablePrecomputedDates(DUMMY_PRECOMPUTED_DATES());
-          } else {
-            setAvailableStaticDates([]);
-            setAvailableDynamicDates([]);
-            setStaticDatesError("Unable to load available static dates.");
-            setDynamicDatesError("Unable to load available dynamic dates.");
-          }
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingStaticDates(false);
-          setIsLoadingDynamicDates(false);
-        }
+    let timer = 0;
+    const load = async (attempt: number) => {
+      let failed = false;
+      const fetchDates = (request: () => Promise<string[]>) =>
+        request().catch(() => {
+          failed = true;
+          return [] as string[];
+        });
+      const [precomputed, withData, hottest] = await Promise.all([
+        fetchDates(() => webservicesService.getAvailablePrecomputedDates()),
+        fetchDates(() => webservicesService.getAvailableDynamicDates()),
+        fetchDates(() => webservicesService.getAvailableStaticDates()),
+      ]);
+      if (cancelled) return;
+      const ready = uniqueSorted(precomputed);
+      const all = uniqueSorted([...withData, ...ready]);
+      // engine busy restarting
+      if ((failed || all.length === 0) && attempt < 5) {
+        timer = window.setTimeout(() => void load(attempt + 1), 2_000 * attempt);
+        return;
       }
-    })();
+      setAvailablePrecomputedDates(ready);
+      setAvailableDates(all);
+      setAvailableStaticDates([...new Set(hottest)].sort());
+      setIsLoadingDates(false);
+    };
+    void load(1);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 
-  // Preselect dummy date.
+  const dateSelectionValid = isDateSelectionValid(
+    calculationMode,
+    fromDate,
+    toDate,
+    availableStaticDates,
+    availableDates,
+  );
+
+  // default day mode
+  const defaultDay = useCallback(
+    (mode: CalculationMode) =>
+      mode === "static"
+        ? availableStaticDates.at(-1)
+        : (availablePrecomputedDates.at(-1) ?? availableDates.at(-1)),
+    [availableDates, availablePrecomputedDates, availableStaticDates],
+  );
+
+  // no valid preselect
   useEffect(() => {
-    if (editMode || !dummyDatesEnabled() || fromDate || toDate) return;
-    if (calculationMode === "static") {
-      const latest = availableStaticDates.at(-1);
-      if (latest) {
-        setFromDate(latest);
-        setToDate(latest);
-      }
-      return;
-    }
-    const start = availableDynamicDates.at(-3) ?? availableDynamicDates[0];
-    const end = availableDynamicDates.at(-1);
-    if (start && end) {
-      setFromDate(start);
-      setToDate(end);
-    }
-  }, [availableDynamicDates, availableStaticDates, calculationMode, editMode, fromDate, toDate]);
+    if (isLoadingDates || dateSelectionValid) return;
+    if (editMode && fromDate) return;
+    const day = defaultDay(calculationMode);
+    if (!day) return;
+    setFromDate(day);
+    setToDate(day);
+  }, [calculationMode, dateSelectionValid, defaultDay, editMode, fromDate, isLoadingDates]);
+
+  const setCalculationMode = useCallback(
+    (mode: CalculationMode) => {
+      setCalculationModeRaw(mode);
+      const day = defaultDay(mode);
+      setFromDate(day ?? "");
+      setToDate(day ?? "");
+    },
+    [defaultDay],
+  );
 
   useEffect(() => {
     if (editMode) return;
@@ -275,19 +198,15 @@ export const useAreaSelectState = ({ editMode }: UseAreaSelectStateOptions) => {
     toDate,
     setToDate,
     bufferDistance,
-    setBufferDistance,
     setBufferDistanceRaw,
+    availablePrecomputedDates,
+    availableDates,
+    availableStaticDates,
     calculationMode,
     setCalculationMode,
-    usePrecomputed,
-    setUsePrecomputed,
-    availablePrecomputedDates,
-    availableStaticDates,
-    availableDynamicDates,
-    isLoadingStaticDates,
-    isLoadingDynamicDates,
-    staticDatesError,
-    dynamicDatesError,
+    setCalculationModeRaw,
+    dateSelectionValid,
+    isLoadingDates,
     originalConfig,
     setOriginalConfig,
     // area input
@@ -298,25 +217,6 @@ export const useAreaSelectState = ({ editMode }: UseAreaSelectStateOptions) => {
     setUploadedGeoJsonName,
     geoJsonUploadError,
     setGeoJsonUploadError,
-    // Optional layers.
-    optionalLayers,
-    setOptionalLayers,
-    toggleOptionalLayer,
-    // optional per-model data uploads
-    stationDataFile,
-    stationDataName,
-    stationDataError,
-    setStationDataFile,
-    setStoredStationDataName,
-    dtmFile,
-    dtmName,
-    dtmError,
-    dtmFootprint,
-    dtmImageUrl,
-    dtmImageExtent,
-    dtmProcessing,
-    setDtmFile,
-    setStoredDtmName,
     // drawing flags
     isDrawing,
     setIsDrawing,

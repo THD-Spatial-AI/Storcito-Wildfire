@@ -1,7 +1,10 @@
 import type { AdministrativeRegionResult } from '@/features/interactive-map';
-import type { OptionalLayerKey } from '@/features/configurator/region-selector/components/layers/types';
+import type { BoundarySelection } from '@/features/admin-boundaries';
+import type { RegionSelectOptions, SelectedRegion } from '@/features/configurator/hooks/area-select/useMapDrawing';
 
 export type AreaInputMode = 'draw' | 'upload' | 'region';
+
+/** static hottest day */
 export type CalculationMode = 'static' | 'dynamic';
 
 interface DateParts {
@@ -15,20 +18,7 @@ export interface DateRangeSelection {
 	end: DateParts;
 }
 
-export interface AreaData {
-	fromDate: string;
-	toDate: string;
-	bufferDistance: number;
-	calculationMode: CalculationMode;
-	usePrecomputed: boolean;
-	modelName: string;
-	timestamp: string;
-	region?: string;
-	coordinates?: [number, number];
-}
-
 export interface UseAreaSelectProps {
-	onAreaSelected?: (areaData: AreaData) => void;
 	onCancel?: () => void;
 	editMode?: boolean;
 	existingModelId?: number;
@@ -38,17 +28,18 @@ export interface AreaSelectState {
 	modelName: string;
 	fromDate: string;
 	toDate: string;
-	bufferDistance: number;
-	calculationMode: CalculationMode;
-	usePrecomputed: boolean;
+	/** nightly map ready */
 	availablePrecomputedDates: string[];
+	/** days with data */
+	availableDates: string[];
+	/** hottest day year */
 	availableStaticDates: string[];
-	availableDynamicDates: string[];
-	isLoadingStaticDates: boolean;
-	isLoadingDynamicDates: boolean;
-	staticDatesError?: string;
-	dynamicDatesError?: string;
+	calculationMode: CalculationMode;
+	/** dates fit mode */
+	dateSelectionValid: boolean;
+	isLoadingDates: boolean;
 	isSaving: boolean;
+	savingAction: "save" | "run" | null;
 	isLoadingModel: boolean;
 	showAreaSelectTour: boolean;
 	loadedCoordinates?: [number, number][][];
@@ -56,6 +47,8 @@ export interface AreaSelectState {
 	areaInputMode: AreaInputMode;
 	uploadedGeoJsonName?: string;
 	geoJsonUploadError?: string;
+	/** picked boundaries */
+	selectedRegions: SelectedRegion[];
 	selectedRegionName?: string;
 	selectedRegionCountry?: string;
 	isResolvingRegion: boolean;
@@ -63,41 +56,33 @@ export interface AreaSelectState {
 	isDrawing: boolean;
 	clearTrigger: number;
 	cursorPos: { x: number; y: number } | null;
-	optionalLayers: Record<OptionalLayerKey, boolean>;
-	// Optional uploads.
-	stationDataName?: string;
-	stationDataError?: string;
-	dtmName?: string;
-	dtmError?: string;
-	dtmFootprint?: [number, number][];
-	dtmImageUrl?: string;
-	dtmImageExtent?: [number, number, number, number];
-	dtmProcessing?: boolean;
+	bufferDistance: number;
 }
 
 export interface AreaSelectActions {
-	setModelName: (name: string) => void;
-	setBufferDistance: (distance: number) => void;
-	setCalculationMode: (mode: CalculationMode) => void;
-	setUsePrecomputed: (value: boolean) => void;
 	handleUpdateRange: (range: DateRangeSelection) => void;
+	setCalculationMode: (mode: CalculationMode) => void;
+	/** optional model name */
+	setModelName: (name: string) => void;
 	setShowAreaSelectTour: (show: boolean) => void;
 	handleTourComplete: () => void;
 	handleTourSkip: () => void;
-	handleSave: (opts?: { runAfterSave?: boolean }) => Promise<void>;
+	/** save, run, open */
+	handleSave: () => Promise<void>;
+	/** save only */
+	handleSaveOnly: () => Promise<void>;
 	handleCancel: () => void;
 	setAllPolygons: (polygons: [number, number][][]) => void;
 	setAreaInputMode: (mode: AreaInputMode) => void;
 	handleGeoJsonUpload: (file: File) => Promise<void>;
 	beginRegionSelection: () => void;
-	handleRegionSelected: (region: AdministrativeRegionResult) => void;
+	handleRegionSelected: (region: AdministrativeRegionResult, options?: RegionSelectOptions) => void;
+	removeRegion: (id: string) => void;
+	selectBoundary: (selection: BoundarySelection) => void;
 	handleRegionSelectionError: (message: string) => void;
 	cancelRegionSelection: () => void;
 	handlePolygonDrawn: (coordinates: [number, number][], allPolygons: [number, number][][]) => Promise<void>;
 	handlePolygonModified: (allPolygons: [number, number][][]) => Promise<void>;
 	handleClearAllPolygons: () => void;
 	setIsDrawing: (isDrawing: boolean) => void;
-	toggleOptionalLayer: (key: OptionalLayerKey) => void;
-	setStationDataFile: (file: File | null) => void;
-	setDtmFile: (file: File | null) => void;
 }
