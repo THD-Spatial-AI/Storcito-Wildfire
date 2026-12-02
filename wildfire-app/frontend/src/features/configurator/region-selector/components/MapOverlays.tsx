@@ -9,6 +9,7 @@ interface MapOverlaysProps {
     regionSelectionActive: boolean;
     regionSelectionLoading: boolean;
     selectedRegionName?: string;
+    selectedRegionCount?: number;
 }
 
 export const MapOverlays: FC<MapOverlaysProps> = ({
@@ -17,8 +18,11 @@ export const MapOverlays: FC<MapOverlaysProps> = ({
     regionSelectionActive,
     regionSelectionLoading,
     selectedRegionName,
+    selectedRegionCount = 0,
 }) => {
     const { t } = useTranslation();
+    // tap on touch
+    const isTouch = globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 
     return (
         <>
@@ -36,11 +40,15 @@ export const MapOverlays: FC<MapOverlaysProps> = ({
                             {regionSelectionLoading
                                 ? t("configurator.layer2.regionResolving", "Finding administrative boundary…")
                                 : selectedRegionName
-                                  ? t("configurator.layer2.regionMapSelected", {
-                                      name: selectedRegionName,
-                                      defaultValue: `${selectedRegionName} selected · click another region to replace it`,
+                                  ? t(isTouch ? "configurator.layer2.regionMapMultiTouch" : "configurator.layer2.regionMapMulti", {
+                                      count: Math.max(selectedRegionCount, 1),
+                                      defaultValue: isTouch
+                                          ? "Areas selected: {{count}} · tap a region to add it, tap it again to remove it"
+                                          : "Areas selected: {{count}} · click a region to add it, click it again to remove it",
                                   })
-                                  : t("configurator.layer2.regionMapPrompt", "Click inside a region to select its complete boundary")}
+                                  : isTouch
+                                    ? t("configurator.layer2.regionMapPromptTouch", "Tap inside a region to select its complete boundary")
+                                    : t("configurator.layer2.regionMapPrompt", "Click inside a region to select its complete boundary")}
                         </span>
                     </div>
                 </div>
