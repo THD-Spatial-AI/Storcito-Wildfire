@@ -5,19 +5,18 @@ import {
   useRef,
   Fragment,
   type FC,
-  type ChangeEvent,
 } from "react";
 import { Loader2, Move, Pencil } from "lucide-react";
 import { useLocation, useParams } from "react-router-dom";
-import { parseDate } from "@internationalized/date";
 import { useTranslation } from "@/i18n";
 
 import { AreaSelectTour } from "@/features/guided-tour";
 import { MapContainer } from "@/components/shared/MapContainer";
-import { useAreaSelect, type AreaData } from "@/features/configurator/hooks/useAreaSelect";
+import { useAreaSelect } from "@/features/configurator/hooks/useAreaSelect";
 import { useAdministrativeRegionSelection } from "@/features/configurator/hooks/area-select/useAdministrativeRegionSelection";
 import { useWizardSteps } from "@/features/configurator/hooks/area-select/useWizardSteps";
-import { WizardStepBar, sidebarMapWidth } from "./components/wizard";
+import { mapStepPanelWidth } from "./components/wizard";
+import { AREA_STEP } from "./components/layers";
 import { useDataCoverage } from "@/features/configurator/hooks/area-select/useDataCoverage";
 import { useMapKeyboardShortcuts } from "@/features/interactive-map";
 import { PolygonDrawer } from "@/features/polygon-drawer";
@@ -33,31 +32,18 @@ import { MapOverlays } from "./components/MapOverlays";
 import { MapHeader } from "./components/MapHeader";
 import { LayerStepper } from "./components/LayerStepper";
 import { StorcitoCoverageOverlay } from "./components/StorcitoCoverageOverlay";
-import { DtmFootprintOverlay } from "./components/DtmFootprintOverlay";
 import { useAuthStore } from "@/store/auth-store";
 import { useMapProvider } from "@/providers/map-context";
-import { boundingExtent } from "ol/extent";
-import { fromLonLat, transformExtent } from "ol/proj";
+import { transformExtent } from "ol/proj";
 import { useDefaultRegionStore } from "@/features/configurator/region-selector/store/default-region";
 
-const DATE_BOUNDS = { minYear: 2015, maxYear: 2025 };
-
-const getDateBounds = () => ({
-  minValue: parseDate(`${DATE_BOUNDS.minYear}-01-01`),
-  maxValue: parseDate(`${DATE_BOUNDS.maxYear}-12-31`),
-  minYear: DATE_BOUNDS.minYear,
-  maxYear: DATE_BOUNDS.maxYear,
-});
-
 interface AreaSelectProps {
-  onAreaSelected?: (areaData: AreaData) => void;
   onCancel?: () => void;
   editMode?: boolean;
   existingModelId?: number;
 }
 
 export const AreaSelect: FC<AreaSelectProps> = ({
-  onAreaSelected,
   onCancel,
   editMode = false,
   existingModelId: existingModelIdProp,
@@ -65,7 +51,7 @@ export const AreaSelect: FC<AreaSelectProps> = ({
   const { t } = useTranslation();
   const { clearDrawingLayers } = useMapProvider();
 
-  // Resolve model ID.
+  // resolve model id
   const { id: urlModelId } = useParams<{ id: string }>();
   const existingModelId = existingModelIdProp ?? (urlModelId ? Number(urlModelId) : undefined);
 
@@ -86,8 +72,8 @@ export const AreaSelect: FC<AreaSelectProps> = ({
   const [wsReloadKey, setWsReloadKey] = useState(0);
   const [currentPointCount, setCurrentPointCount] = useState(0);
   const [isPanMode, setIsPanMode] = useState(false);
-  const wizard = useWizardSteps(editMode);
-  const [activeConfiguratorStep, setActiveConfiguratorStep] = useState(editMode ? 1 : 0);
+  const wizard = useWizardSteps();
+  const [activeConfiguratorStep, setActiveConfiguratorStep] = useState(AREA_STEP);
   const [tourRequestedConfiguratorStep, setTourRequestedConfiguratorStep] = useState<number | null>(
     null
   );
@@ -110,22 +96,22 @@ export const AreaSelect: FC<AreaSelectProps> = ({
   );
 
   const { state, actions, notification, map } = useAreaSelect({
-    onAreaSelected,
-    onCancel,
+      onCancel,
     editMode,
     existingModelId,
   });
 
-  // Zoom and pan keys
+  // zoom pan keys
   useMapKeyboardShortcuts(map);
 
-  const regionSelectionEnabled = activeConfiguratorStep === 2 && state.areaInputMode === "region";
+  const regionSelectionEnabled = activeConfiguratorStep === AREA_STEP && state.areaInputMode === "region";
   const { containsCoordinate, coverageNames } = useDataCoverage();
   useAdministrativeRegionSelection({
     map,
     enabled: regionSelectionEnabled,
     onStart: actions.beginRegionSelection,
-    onSelected: actions.handleRegionSelected,
+    // click toggles area
+    onSelected: (region) => actions.handleRegionSelected(region, { toggle: true }),
     onError: actions.handleRegionSelectionError,
     onCancel: actions.cancelRegionSelection,
     isWithinCoverage: containsCoordinate,
@@ -152,7 +138,12 @@ export const AreaSelect: FC<AreaSelectProps> = ({
     },
   });
 
-  // Fly to default region.
+  // fetch results page
+  useEffect(() => {
+    void import("@/features/model-results");
+  }, []);
+
+  // fly default region
   const hasAppliedDefaultRegion = useRef(false);
   const defaultRegion = useDefaultRegionStore((s) => s.defaultRegion);
   useEffect(() => {
@@ -166,7 +157,7 @@ export const AreaSelect: FC<AreaSelectProps> = ({
     view.fit(extent, { padding: [60, 60, 60, 60], duration: 0, maxZoom: 14 });
   }, [map, defaultRegion, editMode]);
 
-  // Unsaved changes guard
+  // unsaved changes guard
   const isDirty = state.allPolygons.length > 0;
   const isSessionExpired = useAuthStore((s) => s.isSessionExpired);
   useEffect(() => {
@@ -179,7 +170,7 @@ export const AreaSelect: FC<AreaSelectProps> = ({
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty, isSessionExpired]);
 
-  // Cleanup on unmount.
+  // cleanup on unmount
   const clearDrawingLayersRef = useRef(clearDrawingLayers);
   clearDrawingLayersRef.current = clearDrawingLayers;
   useEffect(() => {
@@ -189,57 +180,29 @@ export const AreaSelect: FC<AreaSelectProps> = ({
   }, []);
 
   const showDrawHint =
-    activeConfiguratorStep === 2 &&
+    activeConfiguratorStep === AREA_STEP &&
     state.areaInputMode === "draw" &&
     state.cursorPos &&
     !state.isDrawing &&
     state.allPolygons.length === 0;
 
-  // Map visibility per step.
-  const isDrawingStep = wizard.step === 2;
-  const isMapSidebar = wizard.step > 2 && state.allPolygons.length > 0;
-  const isMapVisible = isDrawingStep || isMapSidebar;
+  // shared area props
+  const isDrawingStep = wizard.step === AREA_STEP;
 
-  useEffect(() => {
-    if (!map || !isMapSidebar) return;
-    const coordinates = state.allPolygons.flat();
-    if (coordinates.length === 0) return;
-
-    const size = map.getSize();
-    const leftPadding = size ? Math.max(0, size[0] - sidebarMapWidth(size[0])) : 0;
-
-    map
-      .getView()
-      .fit(boundingExtent(coordinates.map(([lon, lat]) => fromLonLat([lon, lat]))), {
-        padding: [48, 48, 48, leftPadding + 32],
-        duration: 1200,
-        maxZoom: 15,
-      });
-  }, [isMapSidebar, map, state.allPolygons]);
-
-  // Pause drawing to pan.
+  // pause drawing pan
   const polygonDrawingEnabled =
-    activeConfiguratorStep === 2 && state.areaInputMode === "draw" && !isPanMode;
+    activeConfiguratorStep === AREA_STEP && state.areaInputMode === "draw" && !isPanMode;
 
-  const handleModelNameChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      actions.setModelName(e.target.value);
-    },
-    [actions]
-  );
-
-  // Back to drawing step.
   const handleClearAllPolygons = useCallback(() => {
     actions.handleClearAllPolygons();
-    if (wizard.step > 2) wizard.jumpTo(2);
-  }, [actions, wizard]);
+  }, [actions]);
 
   const handleTourStepHandled = useCallback(() => {
     setTourRequestedConfiguratorStep(null);
   }, []);
 
   const handleAreaSelectTourComplete = useCallback(() => {
-    setTourRequestedConfiguratorStep(1);
+    setTourRequestedConfiguratorStep(AREA_STEP);
     actions.handleTourComplete();
   }, [actions]);
 
@@ -271,18 +234,12 @@ export const AreaSelect: FC<AreaSelectProps> = ({
       <MapContainer
         key={editMode ? `edit-${existingModelId}` : "create"}
         modal={false}
-        hideMapControls={!isMapVisible}
+        hideMapControls={false}
         topBar={null}
         mapOverlays={
           <>
             {isDrawingStep && <StorcitoCoverageOverlay map={map} />}
-            {isMapVisible && <MapShortcutsPanel position="bottom-4 left-4" />}
-            <DtmFootprintOverlay
-              map={map}
-              footprint={state.dtmFootprint}
-              imageUrl={state.dtmImageUrl}
-              imageExtent={state.dtmImageExtent}
-            />
+            <MapShortcutsPanel position="bottom-4 left-4" />
             {isDrawingStep && (
               <MapOverlays
                 showDrawHint={Boolean(showDrawHint)}
@@ -290,9 +247,10 @@ export const AreaSelect: FC<AreaSelectProps> = ({
                 regionSelectionActive={regionSelectionEnabled}
                 regionSelectionLoading={state.isResolvingRegion}
                 selectedRegionName={state.selectedRegionName}
+                selectedRegionCount={state.selectedRegions.length}
               />
             )}
-            {!editMode && activeConfiguratorStep === 2 && state.areaInputMode === "draw" && (
+            {!editMode && activeConfiguratorStep === AREA_STEP && state.areaInputMode === "draw" && (
               <button
                 type="button"
                 onClick={() => setIsPanMode((current) => !current)}
@@ -306,7 +264,7 @@ export const AreaSelect: FC<AreaSelectProps> = ({
               </button>
             )}
             {!editMode &&
-              activeConfiguratorStep === 2 &&
+              activeConfiguratorStep === AREA_STEP &&
               state.areaInputMode === "draw" &&
               !isPanMode && (
                 <PolygonDrawingGuide
@@ -322,9 +280,6 @@ export const AreaSelect: FC<AreaSelectProps> = ({
               state={state}
               actions={actions}
               allPolygonsCount={state.allPolygons.length}
-              handleModelNameChange={handleModelNameChange}
-              getDateBounds={getDateBounds}
-              editMode={editMode}
               polygonCoordinates={state.allPolygons}
               onStepChange={setActiveConfiguratorStep}
               tourRequestedStep={tourRequestedConfiguratorStep}
@@ -334,16 +289,7 @@ export const AreaSelect: FC<AreaSelectProps> = ({
         }
         mapHeader={
           <MapHeader
-            steps={
-              wizard.hasStarted ? (
-                <WizardStepBar
-                  step={wizard.step}
-                  completed={wizard.completed}
-                  editMode={editMode}
-                  onJump={wizard.jumpTo}
-                />
-              ) : undefined
-            }
+            onBack={actions.handleCancel}
             allPolygonsCount={state.allPolygons.length}
             onClearAllPolygons={handleClearAllPolygons}
             isLoadingPreference={isLoadingPreference}
@@ -376,11 +322,12 @@ export const AreaSelect: FC<AreaSelectProps> = ({
         variant={state.areaInputMode === "region" ? "region" : "drawn"}
         clearTrigger={state.clearTrigger}
         initialPolygons={state.loadedCoordinates}
+        // keep area clear
+        fitPadding={[48, 48, 48, mapStepPanelWidth() + 32]}
         bufferDistanceMeters={state.bufferDistance}
         disableAfterDraw={false}
         drawingEnabled={polygonDrawingEnabled}
         enableEditing={true}
-        onEditRequest={isMapSidebar ? () => wizard.jumpTo(2) : undefined}
         labels={{
           clickToClose: t("drawing.clickToClose"),
           start: t("drawing.start"),
