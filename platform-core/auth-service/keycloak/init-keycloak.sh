@@ -57,6 +57,66 @@ echo "  Client ID: $CLIENT_ID"
 echo ""
 
 # Function to check if Keycloak is reachable
+# put realm, report
+update_realm() {
+  local payload="$1" ok="$2" label="$3"
+  local code
+  code=$(curl -s -o /dev/null -w "%{http_code}" -X PUT "$KEYCLOAK_URL/admin/realms/$REALM_NAME" \
+    -H "Authorization: Bearer $ACCESS_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d "$payload")
+  if [ "$code" = "204" ]; then
+    echo "✓ $ok"
+  else
+    echo "⚠ $label failed (HTTP $code)"
+  fi
+}
+
+# same rules as app
+configure_password_policy() {
+  local policy="${KEYCLOAK_PASSWORD_POLICY:-length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1)}"
+  update_realm "$(jq -n --arg p "$policy" '{passwordPolicy: $p}')" \
+    "Password policy set: $policy" "Password policy update"
+}
+
+# realm brand theme
+configure_theme() {
+  local theme="${KEYCLOAK_THEME:-}"
+  if [ -z "$theme" ]; then
+    return
+  fi
+  update_realm "$(jq -n --arg t "$theme" --arg n "${KEYCLOAK_DISPLAY_NAME:-$theme}" \
+      '{loginTheme: $t, emailTheme: $t, displayName: $n, displayNameHtml: $n}')" \
+    "Realm theme set to $theme (${KEYCLOAK_DISPLAY_NAME:-$theme})" "Realm theme update"
+}
+
+# realm mail from env
+configure_smtp() {
+  if [ -z "${SMTP_HOST:-}" ]; then
+    echo "SMTP_HOST not set, skipping realm email settings"
+    return
+  fi
+  local port="${SMTP_PORT:-587}"
+  local ssl="false" starttls="false"
+  # 465 implicit tls
+  if [ "$port" = "465" ]; then
+    ssl="true"
+  elif [ "${SMTP_USE_TLS:-true}" = "true" ]; then
+    starttls="true"
+  fi
+  local auth="false"
+  [ -n "${SMTP_USERNAME:-}" ] && auth="true"
+  local payload
+  payload=$(jq -n \
+    --arg host "$SMTP_HOST" --arg port "$port" \
+    --arg from "${SMTP_FROM_EMAIL:-${SMTP_USERNAME:-}}" --arg name "${SMTP_FROM_NAME:-}" \
+    --arg user "${SMTP_USERNAME:-}" --arg pass "${SMTP_PASSWORD:-}" \
+    --arg auth "$auth" --arg ssl "$ssl" --arg starttls "$starttls" \
+    '{smtpServer: {host: $host, port: $port, from: $from, fromDisplayName: $name,
+      auth: $auth, user: $user, password: $pass, ssl: $ssl, starttls: $starttls}}')
+  update_realm "$payload" "Realm email settings applied (host $SMTP_HOST:$port)" "Realm email settings"
+}
+
 check_keycloak_connection() {
   curl -sf "$1" >/dev/null 2>&1
   return $?
@@ -339,6 +399,9 @@ if [ "$HTTP_CODE" = "200" ]; then
   fi
 
   update_user_profile_configuration
+  configure_smtp
+  configure_theme
+  configure_password_policy
 
   SERVER_URL_EFFECTIVE="$SERVER_URL"
   echo "Original SERVER_URL: $SERVER_URL"
@@ -532,6 +595,9 @@ else
   fi
 
   update_user_profile_configuration
+  configure_smtp
+  configure_theme
+  configure_password_policy
 
   echo ""
   echo "==> Retrieving client secret for backend configuration..."

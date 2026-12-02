@@ -48,7 +48,7 @@ services:
       KC_PROXY_HEADERS: "xforwarded"
       KC_HTTP_RELATIVE_PATH: /keycloak
     volumes:
-      # Per-brand Keycloak themes.
+      # keycloak brand themes
       - ./auth-service/keycloak/themes/enerplanet:/opt/keycloak/themes/enerplanet:ro
       - ./auth-service/keycloak/themes/storcito:/opt/keycloak/themes/storcito:ro
       - ./auth-service/keycloak/themes/enerplanet:/opt/keycloak/themes/spatialhub:ro
@@ -79,7 +79,18 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
       SERVER_URL: ${SERVER_URL:-http://localhost:8000}
       KEYCLOAK_URL: http://keycloak:8080/keycloak
-      # --- Per-brand realm provisioning --------------------------------------#
+      # login and email
+      KEYCLOAK_THEME: ${KEYCLOAK_THEME:-storcito}
+      KEYCLOAK_DISPLAY_NAME: ${KEYCLOAK_DISPLAY_NAME:-Storcito}
+      # realm email settings
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-}
+      # brand realm setup
     entrypoint: /bin/sh
     command:
       - -c
@@ -134,14 +145,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
       KEYCLOAK_URL: ${KEYCLOAK_ISSUER_URL:-http://keycloak:8080/keycloak}
-      # Backend internal lifecycle API — the backend is the sole writer of
-      # Model.status; the webservice requests transitions over this URL.
-      # CALLBACK_SECRET must match the backend's value.
-      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://app-backend:8000}
-      CALLBACK_SECRET: ${CALLBACK_SECRET:-}
+      # lifecycle from .env
     extra_hosts:
-      # Reach a backend running on the Docker host (e.g. `go run` on :8000)
-      # via http://host.docker.internal:8000.
+      # reach host backend
       - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
