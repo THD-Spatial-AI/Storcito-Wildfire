@@ -87,12 +87,15 @@
       "locations": "Ubicaciones",
       "simulationReports": "Comparación de Modelos",
       "technologies": "Tecnologías",
-      "simulations": "Simulaciones Wildfire"
+      "expand": "Abrir barra lateral",
+      "collapse": "Contraer barra lateral",
+      "admin": "Administración"
     },
     "menu": {
       "profile": "Perfil",
       "settings": "Configuración",
-      "logout": "Cerrar Sesión"
+      "logout": "Cerrar Sesión",
+      "privacy": "Política de privacidad"
     },
     "modelActions": {
       "viewResults": "Ver Resultados",
@@ -109,21 +112,19 @@
       "engineNotAvailable": "El motor de simulación no está disponible"
     },
     "pagination": {
-      "showing": "Mostrando",
-      "to": "a",
-      "of": "de",
-      "results": "resultados",
       "noResults": "Sin resultados",
       "loading": "Cargando...",
       "perPage": "por página",
       "previousPage": "Página anterior",
-      "nextPage": "Página siguiente"
+      "nextPage": "Página siguiente",
+      "range": "Mostrando {{start}}–{{end}} de {{total}}"
     },
     "appName": "Evaluación del riesgo de incendio forestal",
     "saved": "Guardado",
     "copy": "Copiar",
     "copied": "Copiado",
-    "done": "Hecho"
+    "done": "Hecho",
+    "retry": "Reintentar"
   },
   "forms": {
     "user": {
@@ -133,7 +134,9 @@
       },
       "security": {
         "title": "Seguridad",
-        "description": "Credenciales de seguridad de la cuenta"
+        "description": "Credenciales de seguridad de la cuenta",
+        "inviteDescription": "Cómo obtiene el usuario su contraseña",
+        "passwordTitle": "Definir una contraseña ahora"
       },
       "fields": {
         "fullName": "Nombre Completo",
@@ -142,7 +145,8 @@
         "emailVerified": "Correo Verificado",
         "password": "Contraseña",
         "confirmPassword": "Confirmar Contraseña",
-        "modelLimit": "Límite de Modelos"
+        "modelLimit": "Límite de Modelos",
+        "sendInvite": "Enviar al usuario un enlace para crear su contraseña"
       },
       "placeholders": {
         "fullName": "Ingrese nombre completo",
@@ -153,7 +157,8 @@
       },
       "descriptions": {
         "emailVerified": "Marcar correo como verificado",
-        "modelLimit": "Límite personalizado de creación de modelos (0 = ilimitado, vacío = predeterminado)"
+        "modelLimit": "Límite personalizado de creación de modelos (0 = ilimitado, vacío = predeterminado)",
+        "sendInvite": "Recomendado. El enlace vale 72 horas y luego abre la aplicación."
       },
       "accessLevels": {
         "veryLow": "Acceso Muy Bajo",
@@ -170,6 +175,12 @@
         "passwordRequired": "La contraseña es obligatoria",
         "confirmPasswordRequired": "La confirmación de contraseña es obligatoria",
         "passwordsMismatch": "Las contraseñas no coinciden"
+      },
+      "accessHints": {
+        "very_low": "Hasta 10 modelos y el mapa base estándar.",
+        "intermediate": "Hasta 25 modelos y más mapas base.",
+        "manager": "Hasta 50 modelos, comparación de modelos y gestión de los usuarios de sus grupos.",
+        "expert": "Sin límite de modelos, todas las funciones y el área de administración."
       }
     },
     "webservice": {
@@ -202,7 +213,11 @@
       "descriptions": {
         "serviceName": "Nombre legible para el servicio web",
         "autoScaling": "Habilitar escalado automático basado en carga",
-        "maxConcurrency": "Número máximo de solicitudes concurrentes (1-100)"
+        "maxConcurrency": "Número máximo de solicitudes concurrentes (1-100)",
+        "endpoint": "Déjalo vacío para usar /assessment/start.",
+        "autoScalingRuns": "Permite más de una ejecución a la vez en este motor.",
+        "concurrencyLocked": "Fijo en 1 mientras el escalado automático esté desactivado.",
+        "status": "Solo los motores activos reciben ejecuciones."
       },
       "statusOptions": {
         "active": "Activo",
@@ -216,7 +231,8 @@
         "nameRequired": "El nombre del servicio es obligatorio",
         "ipRequired": "La dirección IP es obligatoria",
         "portRequired": "El puerto es obligatorio"
-      }
+      },
+      "preview": "Las ejecuciones se envían a"
     },
     "workspace": {
       "details": {
@@ -326,12 +342,19 @@
     "failedAfter": "Falló después de {{time}}",
     "cancelledAfter": "Cancelado después de {{time}}",
     "messages": {
-      "modelCalculationComplete": "Cálculo del modelo completado",
-      "modelCalculationCompleteMessage": "Su modelo '{{modelName}}' se ha calculado correctamente y está listo para ver.",
-      "modelCalculationFailed": "Error en el cálculo del modelo",
-      "modelCalculationFailedMessage": "El cálculo de su modelo '{{modelName}}' ha fallado. Por favor, inténtelo de nuevo.",
-      "modelCalculationStarted": "Cálculo del modelo iniciado",
-      "modelCalculationStartedMessage": "El cálculo de su modelo '{{modelName}}' ha comenzado."
+      "modelCalculationComplete": "Tu mapa está listo",
+      "modelCalculationCompleteMessage": "'{{modelName}}' está listo para ver.",
+      "modelCalculationFailed": "No se pudo crear el mapa",
+      "modelCalculationFailedMessage": "No se pudo calcular '{{modelName}}'. Inténtalo de nuevo.",
+      "modelCalculationStarted": "Preparando tu mapa",
+      "modelCalculationStartedMessage": "Se está calculando '{{modelName}}'."
+    },
+    "viewMap": "Ver mapa",
+    "tabs": {
+      "all": "Todas",
+      "models": "Modelos",
+      "system": "Sistema",
+      "label": "Tipo de notificación"
     }
   },
   "modelStatus": {
@@ -521,6 +544,7 @@
     "total": "Total",
     "queue": "Cola",
     "copyOf": "Copia de \"{{name}}\"",
+    "copyBadge": "Copia",
     "ownedBy": "Propiedad de",
     "parentModel": "Modelo principal",
     "parent": "Principal",
@@ -575,7 +599,56 @@
       "running": "Ejecutando",
       "completed": "Completados",
       "drafts": "Borradores",
-      "failed": "Fallidos"
+      "failed": "Fallidos",
+      "queue": "En cola",
+      "inProgress": "En curso",
+      "published": "Publicados"
+    },
+    "duration": "Duración",
+    "openModel": "Abrir {{name}}",
+    "selectModel": "Seleccionar {{name}}",
+    "workspaceActions": "Acciones del espacio de trabajo",
+    "selectionActions": "Acciones de la selección",
+    "selectedCount": "{{count}} seleccionados",
+    "clearSelection": "Quitar",
+    "empty": {
+      "pinned": "No hay modelos fijados. Fija un modelo para mantenerlo arriba.",
+      "running": "No hay nada en ejecución.",
+      "completed": "Aún no hay modelos terminados.",
+      "drafts": "No hay borradores. Aquí aparecen los modelos guardados sin ejecutar.",
+      "failed": "No hay ejecuciones fallidas.",
+      "queue": "No hay nada en cola.",
+      "published": "No hay modelos publicados."
+    },
+    "riskBand": {
+      "low": "Bajo",
+      "moderate": "Moderado",
+      "high": "Alto",
+      "veryLow": "Muy bajo",
+      "veryHigh": "Muy alto"
+    },
+    "riskScoreTooltip": "{{score}} / 5 — {{band}}",
+    "riskScale": "Riesgo (0–5)",
+    "territory": "Territorio",
+    "versionCount_one": "{{count}} versión",
+    "versionCount_other": "{{count}} versiones",
+    "workspaceMenu": {
+      "share": "Compartir espacio",
+      "copy": "Copiar espacio",
+      "rename": "Renombrar espacio",
+      "delete": "Eliminar espacio"
+    },
+    "loadFailed": "No se pudieron cargar los modelos",
+    "loadFailedHint": "El servidor no respondió. Comprueba la conexión e inténtalo de nuevo.",
+    "updatedAt": "Actualizado {{date}}",
+    "resultCount_one": "{{count}} modelo",
+    "resultCount_other": "{{count}} modelos",
+    "tableCaption": "Tus modelos",
+    "tableCaptionAdmin": "Todos los modelos",
+    "statusFilter": "Filtrar por estado",
+    "announce": {
+      "finished": "{{name}} ha terminado",
+      "failed": "{{name}} ha fallado"
     }
   },
   "polygon": {
@@ -597,7 +670,8 @@
     "addVertexHint": "Haz clic en cualquier arista",
     "removeVertex": "Eliminar punto",
     "removeVertexHint": "clic en un vértice",
-    "escToClear": "para borrar el polígono"
+    "escToClear": "para borrar el polígono",
+    "dismissGuide": "Cerrar guía"
   },
   "time": {
     "justNow": "Ahora mismo",
@@ -611,31 +685,12 @@
     "weeksAgo_plural": "Hace {{count}} semanas"
   },
   "adminDashboard": {
-    "profile": "Perfil",
-    "settings": "Configuración",
-    "logout": "Cerrar sesión",
     "tabs": {
       "overview": "Resumen",
-      "allSimulationModels": "Todos los Modelos de Simulación",
-      "simulationEngine": "Motor de Simulación",
+      "allSimulationModels": "Todos los modelos",
+      "simulationEngine": "Motor de simulación",
       "feedback": "Comentarios",
-      "userManagement": "Gestión de Usuarios",
-      "gridEngine": "Motor de cálculo"
-    },
-    "stats": {
-      "accessLevel": "Nivel de Acceso",
-      "availableLayers": "Capas Disponibles",
-      "status": "Estado",
-      "totalUsers": "Usuarios Totales",
-      "lastLogin": "Último Inicio de Sesión",
-      "active": "Activo",
-      "online": "En línea",
-      "live": "En vivo",
-      "updating": "Actualizando",
-      "recent": "Reciente",
-      "allMapLayers": "Todas las Capas",
-      "mapLayers": "{{count}} Capas",
-      "mapLayer": "{{count}} Capa"
+      "userManagement": "Gestión de Usuarios"
     },
     "accessLevels": {
       "expert": "Acceso Experto",
@@ -644,57 +699,70 @@
       "veryLow": "Acceso Muy Bajo",
       "unknown": "Desconocido"
     },
-    "accessTrends": {
-      "maximum": "Máximo",
-      "management": "Gestión",
-      "upgradable": "Actualizable",
-      "basic": "Básico"
-    },
-    "userProfile": {
-      "title": "Perfil de Usuario",
-      "subtitle": "Información de tu cuenta",
-      "email": "Correo Electrónico"
-    },
     "accessPermissions": {
       "title": "Acceso y Permisos",
-      "subtitle": "Capacidades del sistema",
-      "active": "Activo",
-      "currentLevel": "Nivel Actual",
-      "workspaces": "Espacios de Trabajo",
-      "unlimited": "Ilimitado",
-      "activeWorkspaces": "{{count}} Activos",
-      "teamSharing": "Compartir Equipo",
-      "enabled": "Habilitado",
-      "disabled": "Deshabilitado",
-      "modelQuota": "Cuota de Modelos",
-      "standardLimit": "Límite Estándar",
-      "computePower": "Potencia de Cálculo",
-      "highPerformance": "Alto Rendimiento",
-      "standard": "Estándar",
-      "availableFeatures": "Funciones Disponibles",
-      "allLayersAvailable": "Todas las Capas Disponibles",
-      "fullSystemAccess": "Acceso Completo al Sistema",
-      "energyRiskFinal": "Riesgo Energético Final",
-      "vegetationRisk": "Riesgo de Vegetación",
-      "topographyRisk": "Riesgo de Topografía",
-      "upgradeMessage": "Desbloquea más funciones solicitando una actualización a tu administrador.",
-      "fireRiskFinal": "Riesgo de Incendio Final"
-    },
-    "quickActions": {
-      "title": "Acciones Rápidas",
-      "subtitle": "Navegar a funciones clave",
-      "interactiveMap": "Mapa Interactivo",
-      "viewRiskMap": "Ver mapa de evaluación de riesgos",
-      "riskModels": "Modelos de Riesgo",
-      "manageRiskModels": "Gestionar modelos de riesgo",
-      "settings": "Configuración",
-      "configurePreferences": "Configurar preferencias"
+      "upgradeMessage": "Desbloquea más funciones solicitando una actualización a tu administrador."
     },
     "title": "Panel de administración",
-    "welcomeBack": "¡Bienvenido, {{name}}!",
-    "managePlatform": "Gestiona tu plataforma de simulación energética",
+    "managePlatform": "Gestiona tu plataforma de simulación de incendios forestales",
     "administrator": "Administrador",
-    "loadingContent": "Cargando contenido..."
+    "loadingContent": "Cargando contenido...",
+    "metrics": {
+      "totalModels": "Modelos totales",
+      "today": "+{{count}} hoy",
+      "unavailable": "No se pudo cargar",
+      "runs24h": "Ejecuciones en las últimas 24 h",
+      "failed": "{{count}} fallidas",
+      "noFailures": "Sin fallos",
+      "activeUsers": "Usuarios activos",
+      "onlineNow": "Conectados ahora / total",
+      "engine": "Estado del motor",
+      "healthy": "Correcto",
+      "degraded": "Degradado",
+      "down": "Caído",
+      "queue": "{{count}} en cola",
+      "avgRun": "media {{time}}",
+      "noAvg": "sin ejecuciones recientes"
+    },
+    "filters": {
+      "filter": "Filtrar",
+      "ownerPlaceholder": "Correo del propietario",
+      "territoryPlaceholder": "p. ej. Galicia",
+      "dateRange": "Rango de fechas",
+      "remove": "Quitar filtro",
+      "clearAll": "Borrar todo"
+    },
+    "exported": "Se exportaron {{count}} modelos",
+    "access": {
+      "subtitle": "Lo que permite tu nivel de acceso",
+      "runModels": "Crear y ejecutar modelos",
+      "quotaUsed": "{{used}} de {{limit}} modelos usados",
+      "quotaUnlimited": "{{count}} modelos, sin límite",
+      "shareOwn": "Espacios de trabajo y compartir tus modelos",
+      "baseMaps": "Mapas base",
+      "mapsCount": "{{count}} de {{total}}",
+      "compare": "Comparar dos modelos",
+      "manageAllUsers": "Gestionar todos los usuarios",
+      "manageGroupUsers": "Gestionar usuarios de tus grupos",
+      "allModels": "Ver los modelos de todos los usuarios",
+      "engine": "Editar el motor y leer comentarios",
+      "allowed": "Permitido",
+      "notAllowed": "No incluido"
+    },
+    "overview": {
+      "failed": "Ejecuciones fallidas recientes",
+      "active": "En curso y en cola",
+      "newUsers": "Usuarios más recientes",
+      "viewAll": "Ver todo",
+      "manageUsers": "Gestionar usuarios",
+      "noFailed": "Sin ejecuciones fallidas. Todo bien.",
+      "noActive": "No hay nada en curso ahora.",
+      "noUsers": "Aún no hay usuarios."
+    },
+    "groups": {
+      "platform": "Plataforma",
+      "people": "Personas"
+    }
   },
   "userManagement": {
     "title": "Gestión de usuarios",
@@ -743,7 +811,8 @@
       "selectAll": "Seleccionar todo",
       "selected": "{{count}} seleccionados",
       "apiTokens": "Tokens de API",
-      "apiTokensActive": "Acceso a la API activado: gestionar tokens"
+      "apiTokensActive": "Acceso a la API activado: gestionar tokens",
+      "sendPasswordEmail": "Enviar un enlace para crear una contraseña nueva"
     },
     "groups": {
       "selectOrCreate": "Seleccionar o crear un grupo",
@@ -807,7 +876,9 @@
       "bulkDeletePartial": "{{succeeded}} de {{total}} usuarios eliminados. {{failed}} fallaron.",
       "bulkDeleted": "{{count}} usuarios eliminados correctamente",
       "bulkGroupChangeFailed": "No se pudo mover a los usuarios al grupo",
-      "bulkGroupChanged": "{{count}} usuarios movidos correctamente al nuevo grupo"
+      "bulkGroupChanged": "{{count}} usuarios movidos correctamente al nuevo grupo",
+      "inviteSent": "Usuario creado. Se envió un correo para crear la contraseña a {{email}}.",
+      "inviteFailed": "Usuario creado, pero no se pudo enviar el correo de invitación. Envíalo de nuevo desde el menú del usuario."
     },
     "confirmations": {
       "disableUserDescription": "Esto evitará que el usuario inicie sesión.",
@@ -816,49 +887,26 @@
       "enableGroupDescription": "Habilitar un grupo habilitará todos sus usuarios.",
       "deleteGroupDescription": "Esto eliminará el grupo y todos sus usuarios. Esta acción no se puede deshacer.",
       "bulkDeleteDescription": "Esto eliminará permanentemente {{count}} usuarios seleccionados. Esta acción no se puede deshacer."
+    },
+    "passwordEmail": {
+      "title": "¿Enviar correo de contraseña?",
+      "description": "{{email}} recibirá un enlace para crear una contraseña nueva. El enlace vale 72 horas.",
+      "confirm": "Enviar correo",
+      "sent": "Correo de contraseña enviado a {{email}}.",
+      "failed": "No se pudo enviar el correo. Revisa la configuración de correo e inténtalo de nuevo."
     }
   },
   "modelsManagement": {
-    "title": "Todos los modelos de evaluación de simulación",
-    "subtitle": "Gestionar y supervisar todos los modelos del sistema",
+    "title": "Todos los modelos",
+    "subtitle": "Modelos de todos los usuarios del sistema",
     "searchPlaceholder": "Buscar modelos...",
-    "loadingModels": "Cargando modelos...",
-    "noModelsFound": "No se encontraron modelos",
-    "noModelsDescription": "Comience creando su primer modelo de evaluación de simulación.",
-    "sharedWorkspace": "Espacio de trabajo compartido (Propietario: {{owner}})",
-    "table": {
-      "model": "Modelo",
-      "status": "Estado",
-      "created": "Creado",
-      "lastModified": "Última modificación",
-      "actions": "Acciones"
-    },
-    "status": {
-      "draft": "Borrador",
-      "inQueue": "En cola",
-      "inProgress": "En progreso",
-      "completed": "Completado",
-      "published": "Publicado"
-    },
     "notifications": {
-      "duplicated": "El modelo \"{{title}}\" se ha duplicado correctamente",
-      "failedToDuplicate": "Error al duplicar el modelo. Por favor, inténtelo de nuevo.",
-      "calculationStarted": "Cálculo iniciado correctamente",
-      "failedToCalculate": "Error al iniciar el cálculo. Por favor, inténtelo de nuevo.",
-      "moved": "El modelo \"{{title}}\" se ha movido",
-      "shared": "Modelo compartido correctamente",
-      "deleted": "Modelo \"{{title}}\" ha sido eliminado",
-      "failedToDelete": "Error al eliminar el modelo. Inténtelo de nuevo."
+      "shared": "Modelo compartido correctamente"
     },
     "refresh": "Actualizar"
   },
   "profile": {
-    "title": "Configuración de perfil",
-    "subtitle": "Gestiona tu información personal y preferencias de cuenta",
-    "goBack": "Volver",
     "loadingProfile": "Cargando tu perfil...",
-    "defaultUser": "Usuario",
-    "accessLevel": "Nivel de acceso",
     "personalInfo": "Información personal",
     "personalInfoDescription": "Actualiza los detalles de tu perfil a continuación",
     "readOnly": "solo lectura",
@@ -949,7 +997,8 @@
       "port": "Puerto",
       "lastCheck": "Última verificación",
       "actions": "Acciones",
-      "never": "Nunca"
+      "never": "Nunca",
+      "load": "Carga"
     },
     "status": {
       "online": "En línea",
@@ -964,7 +1013,10 @@
     "actions": {
       "pingWebservice": "Hacer ping al webservice",
       "editWebservice": "Editar webservice",
-      "deleteWebservice": "Eliminar webservice"
+      "deleteWebservice": "Eliminar webservice",
+      "markAvailable": "Marcar disponible",
+      "markUnavailable": "Marcar no disponible",
+      "markIdle": "Restablecer a inactivo"
     },
     "dialog": {
       "editTitle": "Editar instancia de webservice",
@@ -985,7 +1037,33 @@
       "failedToPing": "Error al hacer ping al webservice"
     },
     "noWebservicesAvailable": "No hay motores de simulación configurados actualmente. Contacta a un administrador.",
-    "healthCheck": "Motor de simulación"
+    "healthCheck": "Motor de simulación",
+    "sectionTitle": "Motor de simulación",
+    "sectionSubtitle": "Motores de cálculo que ejecutan los modelos de riesgo",
+    "registerEngine": "Registrar motor",
+    "searchByNameOrAddress": "Buscar por nombre o dirección…",
+    "loadJobs": "{{current}} de {{max}} trabajos",
+    "memory": "Mem",
+    "state": {
+      "online": "En línea",
+      "busy": "Ocupado",
+      "offline": "Sin conexión",
+      "inactive": "Inactivo",
+      "maintenance": "Mantenimiento"
+    },
+    "tabs": {
+      "all": "Todos",
+      "online": "En línea",
+      "available": "Disponibles",
+      "busy": "Ocupados",
+      "offline": "Sin conexión"
+    },
+    "health": {
+      "okTitle": "{{name}} está disponible",
+      "okBody": "Comprobación correcta. El motor puede aceptar nuevas ejecuciones.",
+      "failTitle": "{{name}} no responde",
+      "failBody": "La comprobación falló. Las ejecuciones esperarán hasta que el motor vuelva."
+    }
   },
   "feedbackManagement": {
     "title": "Gestión de Comentarios de Usuario",
@@ -1088,15 +1166,10 @@
   },
   "mapLayers": {
     "title": "Capas del mapa",
-    "description": "Elegir el estilo del mapa de fondo",
     "baseLayers": {
       "title": "Capas base",
-      "description": "Elegir el estilo del mapa de fondo",
       "osmStandard": "Capa estándar de OpenStreetMap",
-      "osmHumanitarian": "Estilo humanitario de OpenStreetMap",
-      "cartoPositron": "Mapa base claro de CartoDB",
-      "cartoVoyager": "Mapa base detallado de CartoDB",
-      "maplibreVoyager": "Mapa base vectorial detallado (Voyager)"
+      "cartoPositron": "Mapa base claro de CartoDB"
     },
     "tooltip": "Mapas Base"
   },
@@ -1158,8 +1231,8 @@
           "description": "Fija un modelo para mantener su familia arriba en cada pestaña."
         },
         "primaryAction": {
-          "title": "Acción principal",
-          "description": "Ve los modelos finalizados o ejecuta borradores directamente desde la fila."
+          "title": "Ver modelo",
+          "description": "Abre un modelo terminado para ver su mapa de riesgo. Los borradores muestran aquí un botón para ejecutar."
         },
         "moreMenu": {
           "title": "Más acciones",
@@ -1201,38 +1274,20 @@
         "description": "Gestiona espacios de trabajo, usuarios y todos los modelos de la plataforma. Solo visible para administradores."
       },
       "simulations": {
-        "title": "Simulaciones Wildfire",
+        "title": "Panel de modelos",
         "description": "Crea y gestiona tus modelos de simulación Wildfire. Inicia nuevas simulaciones, configura parámetros y revisa ejecuciones existentes."
       },
       "map": {
         "title": "Mapa Interactivo",
         "description": "Tu espacio de trabajo principal para el análisis geográfico. Ve capas del mapa, selecciona áreas para simulación y visualiza datos de riesgo Wildfire."
       },
-      "locations": {
-        "title": "Ubicaciones Guardadas",
-        "description": "Gestiona tus ubicaciones guardadas y áreas de interés. Acceso rápido a regiones frecuentemente analizadas."
-      },
       "reports": {
         "title": "Comparación de Modelos",
         "description": "Compare sus modelos de simulación lado a lado y analice las diferencias y las tendencias de riesgo a lo largo del tiempo."
       },
-      "technologies": {
-        "title": "Parámetros de Simulación",
-        "description": "Configura parámetros de simulación Wildfire como modelos de combustible, clima y fuentes de ignición.",
-        "tip": "Los parámetros pueden personalizarse por escenario para simulaciones Wildfire precisas."
-      },
       "layers": {
         "title": "Capas del Mapa",
         "description": "Elige un mapa base y personaliza tu vista del mapa."
-      },
-      "documentation": {
-        "title": "Documentación",
-        "description": "Abre la documentación de la plataforma para guías detalladas, referencias de API y mejores prácticas.",
-        "tip": "Se abre en una nueva pestaña para mantener tu flujo de trabajo actual."
-      },
-      "feedback": {
-        "title": "Comentarios",
-        "description": "Comparte tus pensamientos y sugerencias con nosotros. Tus comentarios ayudan a mejorar la plataforma."
       },
       "complete": {
         "title": "¡Todo listo!",
@@ -1246,17 +1301,9 @@
         "title": "Ayuda",
         "description": "Todo en un solo lugar: abre la documentación, reinicia esta visita cuando quieras o envíanos tus comentarios."
       },
-      "restartTour": {
-        "title": "Reiniciar visita",
-        "description": "Repite esta visita en cualquier momento desde el menú Ayuda."
-      },
       "github": {
         "title": "GitHub",
         "description": "Consulta el código abierto e informa de problemas en GitHub."
-      },
-      "weather": {
-        "title": "Tiempo",
-        "description": "Consulta el tiempo actual en tu ubicación. Se actualiza automáticamente."
       },
       "notifications": {
         "title": "Notificaciones",
@@ -1281,40 +1328,6 @@
       }
     },
     "areaSelect": {
-      "precomputed": {
-        "title": "Mapa regional precalculado",
-        "description": "Cada noche se analiza toda la región con todas las capas de riesgo activadas. Si su única fecha dinámica está cubierta, este interruptor recorta el resultado de su área de ese mapa y lo devuelve en segundos.",
-        "tip": "Cuando el interruptor no está disponible, el texto debajo explica el motivo; el modelo calcula entonces todos los pasos para su área."
-      },
-      "customData": {
-        "title": "Datos personalizados",
-        "description": "Opcionalmente, suba datos de estaciones meteorológicas (Excel o CSV) para esta área; se usan para calcular el índice meteorológico de incendios. Si se deja vacío, se usan los datos regionales incluidos."
-      },
-      "welcome": {
-        "title": "Guía de simulación de incendios forestales",
-        "description": "¡Bienvenido! Este recorrido le guiará para crear una simulación de incendios forestales para su región.",
-        "tip": "Aprenderá a configurar su modelo, dibujar áreas y crear su simulación."
-      },
-      "modelName": {
-        "title": "Nombre del modelo",
-        "description": "Asigne a su modelo de simulación de incendios un nombre descriptivo.",
-        "tip": "Buenos nombres: \"California Norte 2024\" o \"Escenario Bosque Mediterráneo\""
-      },
-      "dateRange": {
-        "title": "Período de simulación",
-        "description": "Elija el período para su análisis de incendios forestales.",
-        "tip": "Los períodos más largos proporcionan un análisis más completo"
-      },
-      "resolution": {
-        "title": "Resolución Temporal",
-        "description": "Establece el intervalo de tiempo para los cálculos. Mayor resolución proporciona resultados más detallados pero tarda más en procesar.",
-        "tip": "Se recomiendan 60 minutos para la mayoría de las simulaciones"
-      },
-      "technologies": {
-        "title": "Parámetros",
-        "description": "Configure parámetros de simulación de incendios como modelos de combustible, clima y fuentes de ignición.",
-        "tip": "Haga clic para ver y personalizar la configuración"
-      },
       "mapContainer": {
         "title": "Mapa interactivo",
         "description": "Este es su espacio de trabajo principal. Dibuje polígonos en el mapa para seleccionar áreas para su simulación de incendios.",
@@ -1325,43 +1338,6 @@
         "description": "Utilice este cuadro de búsqueda para encontrar ubicaciones por nombre o dirección.",
         "tip": "Escriba un nombre para ver resultados instantáneos"
       },
-      "save": {
-        "title": "Crear simulación",
-        "description": "Una vez configurado todo, haga clic aquí para crear su modelo de simulación de incendios e iniciar el análisis.",
-        "tip": "Todos los campos deben completarse antes de guardar"
-      },
-      "areaInput": {
-        "description": "Dibuje el área directamente en el mapa o cargue un límite GeoJSON Polygon/MultiPolygon.",
-        "tip": "El modelo solo puede continuar cuando hay un área de interés válida.",
-        "title": "Entrada del área"
-      },
-      "areaStatus": {
-        "description": "Este estado confirma si el límite falta, está dibujado, cargado o bloqueado por un error de carga.",
-        "title": "Estado del AOI"
-      },
-      "calculationMode": {
-        "description": "Elija el modo estático para una fecha de riesgo de incendio disponible o el modo dinámico para un rango de fechas que el backend pueda procesar más tarde.",
-        "tip": "El texto de estado debajo del control de fecha indica si las fechas estáticas disponibles están cargadas y si la fecha seleccionada es válida.",
-        "title": "Modo de cálculo"
-      },
-      "calculationStatus": {
-        "description": "Esta línea indica si las fechas estáticas se están cargando, no están disponibles, tienen un error o están listas para seleccionar.",
-        "tip": "Si aquí aparece un bloqueo, el botón continuar permanece desactivado hasta que la selección de fecha sea válida.",
-        "title": "Estado del cálculo"
-      },
-      "finalReview": {
-        "description": "El paso de revisión comprueba el nombre del modelo, la fecha, el AOI, los componentes de riesgo y el búfer antes de iniciar la ejecución.",
-        "title": "Estado de validación"
-      },
-      "optionalLayers": {
-        "description": "Estos interruptores controlan qué señales opcionales se envían con la solicitud del modelo, incluidos meteorología de incendios, terreno e incendios históricos.",
-        "tip": "Mantenga la meteorología de incendios activada para las ejecuciones normales; desactivarla solo es útil para una comparación de referencia.",
-        "title": "Señales de riesgo"
-      },
-      "saveSummary": {
-        "description": "Este resumen final muestra los valores que se guardarán con el modelo y se enviarán al flujo de cálculo.",
-        "title": "Resumen de guardado"
-      },
       "ui": {
         "sections": {
           "intro": "Intro",
@@ -1370,6 +1346,31 @@
           "layers": "Capas",
           "review": "Revisión"
         }
+      },
+      "welcomeSimple": {
+        "title": "Mapa de riesgo de incendios",
+        "description": "Consulta el riesgo de incendio de cualquier lugar en dos pasos: elige el área y después la fecha.",
+        "tip": "El mapa se abre al instante, sin esperar a ningún cálculo."
+      },
+      "areaInputSimple": {
+        "title": "Elige el área",
+        "description": "Haz clic en un municipio o región del mapa, dibuja tu propia área o sube un límite GeoJSON.",
+        "tip": "Seleccionar un municipio es la opción más rápida."
+      },
+      "dateDay": {
+        "title": "Elige una fecha",
+        "description": "Elige uno de los días con mapa de riesgo disponible. El día más reciente ya está seleccionado.",
+        "tip": "Cada noche se añaden días nuevos."
+      },
+      "showMap": {
+        "title": "Muestra el mapa",
+        "description": "Haz clic aquí para abrir el mapa de riesgo de incendios de tu área y fecha.",
+        "tip": "El mapa aparece en segundos."
+      },
+      "boundaryFilter": {
+        "title": "Elige de la lista oficial",
+        "description": "Afina desde el país hasta la comunidad autónoma, la provincia y el municipio. El mapa se acerca a tu elección.",
+        "tip": "Escribe en una lista para buscar. Las tildes son opcionales."
       }
     },
     "buttons": {
@@ -1445,92 +1446,20 @@
     "words": "palabras",
     "write": "Escribir"
   },
-  "weather": {
-    "temperature": "Temp.",
-    "windSpeed": "Viento",
-    "humidity": "Humedad",
-    "uvIndex": "UV",
-    "clickToRefresh": "Clic para actualizar",
-    "clickToRetry": "Clic para reintentar",
-    "retry": "Reintentar",
-    "loadWeather": "Cargar clima",
-    "clickToLoad": "Clic para cargar clima de {{location}}",
-    "current": "Actual",
-    "searchLocation": "Buscar ubicación...",
-    "yourLocations": "Tus Ubicaciones",
-    "syncing": "Sincronizando...",
-    "temperatureTooltip": "Temperatura actual en Celsius y Fahrenheit",
-    "humidityTooltip": "Porcentaje de humedad relativa",
-    "uvLevels": {
-      "low": "Bajo",
-      "moderate": "Moderado",
-      "high": "Alto",
-      "veryHigh": "Muy Alto",
-      "extreme": "Extremo"
-    },
-    "uvDescriptions": {
-      "low": "No se necesita protección",
-      "moderate": "Usar protector solar",
-      "high": "Protección esencial",
-      "veryHigh": "Protección extra necesaria",
-      "extreme": "Evitar exposición solar"
-    },
-    "dataBy": "Datos meteorológicos de",
-    "conditions": {
-      "clear": "Cielo despejado",
-      "mainlyClear": "Mayormente despejado",
-      "partlyCloudy": "Parcialmente nublado",
-      "overcast": "Cubierto",
-      "fog": "Niebla",
-      "rimeFog": "Niebla helada",
-      "drizzle": "Llovizna",
-      "freezingDrizzle": "Llovizna helada",
-      "rain": "Lluvia",
-      "heavyRain": "Lluvia fuerte",
-      "freezingRain": "Lluvia helada",
-      "snow": "Nieve",
-      "heavySnow": "Nieve intensa",
-      "snowGrains": "Cinarra",
-      "showers": "Chubascos",
-      "heavyShowers": "Chubascos fuertes",
-      "snowShowers": "Chubascos de nieve",
-      "thunderstorm": "Tormenta",
-      "thunderstormHail": "Tormenta con granizo"
-    },
-    "windSpeedTooltip": "Cambia la unidad en Configuración → Visualización de datos.",
-    "title": "Información meteorológica",
-    "settings": "Configuración meteorológica",
-    "uvUnavailable": "Datos UV no disponibles (de noche)"
-  },
   "settings": {
     "title": "Configuración",
-    "subtitle": "Personaliza tu experiencia y preferencias",
-    "configuration": "Configuración",
-    "goBack": "Volver",
     "tabs": {
-      "general": "General",
-      "display": "Visualización",
       "notifications": "Notificaciones",
-      "advanced": "Avanzado",
-      "privacyTerms": "Privacidad y condiciones"
+      "security": "Seguridad",
+      "preferences": "Preferencias",
+      "accessibility": "Accesibilidad"
     },
     "stats": {
-      "language": "Idioma",
-      "theme": "Tema",
-      "notifications": "Notificaciones",
-      "accessLevel": "Nivel de Acceso",
-      "enabled": "Habilitado",
-      "disabled": "Deshabilitado",
-      "system": "Sistema",
       "user": "Usuario"
     },
     "language": {
       "title": "Idioma",
       "subtitle": "Idioma de la interfaz"
-    },
-    "weatherLocation": {
-      "title": "Ubicación del Clima",
-      "subtitle": "Clima predeterminado"
     },
     "mapLocation": {
       "title": "Ubicación del Mapa",
@@ -1550,24 +1479,6 @@
       "searchFailed": "Búsqueda fallida"
     },
     "dataDisplay": {
-      "title": "Datos y Visualización",
-      "subtitle": "Unidades y formato",
-      "temperature": "Temperatura",
-      "celsius": "Celsius",
-      "fahrenheit": "Fahrenheit",
-      "distance": "Distancia",
-      "kilometers": "Kilómetros",
-      "miles": "Millas",
-      "windSpeed": "Velocidad del Viento",
-      "knots": "nudos",
-      "dataRefresh": "Actualización de Datos",
-      "min": "min",
-      "windUnits": {
-        "kmh": "km/h",
-        "mph": "mph",
-        "ms": "m/s",
-        "knots": "nudos"
-      },
       "textSize": "Tamaño del texto",
       "textSizes": {
         "small": "Pequeño",
@@ -1587,7 +1498,7 @@
     },
     "sendNotification": {
       "title": "Enviar Notificación",
-      "subtitle": "Notificaciones del sistema",
+      "subtitle": "Anunciar un mantenimiento programado a todos los usuarios",
       "selectService": "Seleccionar servicio...",
       "services": {
         "webService": "Servicio Web",
@@ -1598,9 +1509,15 @@
       },
       "messagePlaceholder": "Ingrese el mensaje de notificación...",
       "sending": "Enviando...",
-      "sendNotification": "Enviar Notificación",
       "sent": "¡Notificación enviada!",
-      "failedToSend": "Error al enviar"
+      "failedToSend": "Error al enviar",
+      "serviceLabel": "Servicio afectado",
+      "whenLabel": "Programado para",
+      "dateLabel": "Fecha",
+      "hourLabel": "Hora",
+      "minuteLabel": "Minuto",
+      "messageLabel": "Mensaje para todos los usuarios",
+      "sendToAll": "Enviar a todos los usuarios"
     },
     "modelCreation": {
       "title": "Tarjeta de introducción al modelo",
@@ -1622,6 +1539,29 @@
       "intermediate": "Intermedio",
       "manager": "Gestor",
       "expert": "Experto"
+    },
+    "groups": {
+      "access": "Acceso"
+    },
+    "personalAccount": "Tu cuenta personal",
+    "accessibility": {
+      "textSizeHint": "Agranda o reduce todo el texto de la aplicación.",
+      "visionTitle": "Visión",
+      "contrast": "Alto contraste",
+      "contrastHint": "Texto, bordes y contornos de foco más oscuros.",
+      "palette": "Colores del mapa de riesgo",
+      "paletteDefault": "Estándar",
+      "paletteDefaultHint": "De verde a rojo.",
+      "paletteCb": "Apto para daltonismo",
+      "paletteCbHint": "De amarillo a marrón oscuro, legible con cualquier visión del color.",
+      "motionTitle": "Movimiento",
+      "motionSystem": "Según el sistema",
+      "motionSystemHint": "Usa el ajuste de tu dispositivo.",
+      "motionReduce": "Reducir movimiento",
+      "motionReduceHint": "Sin animaciones ni desplazamientos animados del mapa.",
+      "inputTitle": "Puntero y táctil",
+      "largeTargets": "Botones más grandes",
+      "largeTargetsHint": "Botones, menús y casillas de al menos 44 px."
     }
   },
   "simulationComparison": {
@@ -1701,15 +1641,15 @@
     "countries": "países",
     "privacyRequired": "Acepta los términos de datos y privacidad para ver el mapa",
     "legend": {
-      "title": "Contornos del mapa",
       "baseMap": "Líneas grises: carreteras y límites administrativos del mapa base seleccionado",
-      "availableRegions": "Línea discontinua: zona con datos de incendios",
-      "yourModels": "Área verde: tu último modelo — selecciónalo para abrir los resultados",
-      "zoomDetail": "La vista predeterminada es Galicia; el mapa base muestra más detalle al acercarlo."
+      "onMap": "En este mapa",
+      "latestHint": "Tu modelo más reciente",
+      "noResults": "Resultados aún no disponibles",
+      "openResults": "Abrir resultados",
+      "openModel": "Abrir modelo",
+      "allModels": "Los {{count}} modelos"
     },
     "newModelShortcut": "Atajo: N",
-    "latestModel": "último modelo",
-    "latestModelOf": "Tu modelo más reciente, de {{total}} que has creado. Abre Simulaciones para ver el resto.",
     "bookmarks": {
       "title": "Marcadores del mapa",
       "namePlaceholder": "Nombre del marcador...",
@@ -1756,10 +1696,6 @@
     "language": {
       "title": "Preferencia de idioma",
       "description": "Selecciona tu idioma preferido para la aplicación"
-    },
-    "weather": {
-      "title": "Preferencias del clima",
-      "description": "Configura tu ubicación preferida para información meteorológica"
     },
     "map": {
       "title": "Preferencias del mapa",
@@ -1844,16 +1780,8 @@
       "play": "Reproducir",
       "pause": "Pausar",
       "peakDay": "Día con mayor índice meteorológico",
-      "peakDayHint": "Haga clic para ver este día y luego pasar al siguiente con mayor índice meteorológico",
-      "peakDayNext": "Haz clic para ver · continúa el día siguiente",
-      "rankDay": "Día meteorológico n.º {{rank}}",
       "viewMap": "Mapa",
       "viewTerrain": "Terreno"
-    },
-    "layers": {
-      "labels": "Etiquetas y lugares",
-      "roads": "Carreteras",
-      "title": "Superposiciones"
     },
     "legend": {
       "allLevels": "Todos los niveles disponibles",
@@ -1864,7 +1792,11 @@
         "moderate": "Moderado",
         "high": "Alto",
         "very_high": "Muy Alto"
-      }
+      },
+      "showAll": "Todos",
+      "toggleHint": "Toca un nivel para mostrarlo u ocultarlo",
+      "hideLevel": "Ocultar {{name}}",
+      "showLevel": "Mostrar {{name}}"
     },
     "loadingModels": "Cargando modelos…",
     "loadingWorkspace": "Cargando espacio de trabajo…",
@@ -1906,6 +1838,35 @@
       "backToMap": "Volver al mapa",
       "relief": "Exageración del relieve",
       "reliefOption": "Relieve {{value}}×"
+    },
+    "dateStep": {
+      "previous": "Día anterior: {{date}}",
+      "noPrevious": "No hay un día anterior con datos",
+      "previousShort": "Día anterior",
+      "next": "Día siguiente: {{date}}",
+      "noNext": "No hay un día posterior con datos",
+      "nextShort": "Día siguiente",
+      "failed": "No se pudo cambiar a ese día. Inténtalo de nuevo.",
+      "loading": "Cargando el mapa del {{date}}",
+      "loadingHint": "Los días ya preparados se abren en unos segundos.",
+      "pick": "Elegir un día",
+      "readyLegend": "Mapa listo, se abre en segundos",
+      "dayOf": "Día {{day}} de {{total}}"
+    },
+    "preparing": {
+      "title": "Preparando tu mapa de riesgo",
+      "hint": "Los días preparados se abren en segundos; los demás tardan unos minutos."
+    },
+    "opening": {
+      "title": "Cargando tu mapa",
+      "hint": "Un momento…"
+    },
+    "weather": {
+      "label": "Tiempo"
+    },
+    "cell": {
+      "classOf": "clase {{value}} de 5",
+      "none": "Sin valor de riesgo aquí"
     }
   },
   "landing": {
@@ -2101,260 +2062,95 @@
     "Vedra": "Vedra"
   },
   "configurator": {
-    "blocking": {
-      "modelName": "un nombre de modelo",
-      "dateRange": "una fecha de inicio y de fin",
-      "and": " y ",
-      "missingFields": "Añade {{missing}} para continuar.",
-      "staticLoading": "Cargando fechas estáticas disponibles.",
-      "staticEmpty": "No hay fechas estáticas disponibles actualmente.",
-      "staticSameDate": "El modo estático requiere la misma fecha de inicio y de fin.",
-      "staticUnavailable": "Selecciona una fecha estática disponible.",
-      "dynamicLoading": "Cargando fechas dinámicas disponibles.",
-      "dynamicEmpty": "No hay fechas dinámicas disponibles actualmente.",
-      "dynamicOrder": "El modo dinámico requiere que la fecha de inicio sea anterior o igual a la de fin.",
-      "dynamicRange": "Selecciona un rango de fechas dinámicas totalmente disponible.",
-      "dtmOutside": "Tu área está fuera de la cobertura del DTM subido. Muévela o dibújala de nuevo dentro de la huella del DTM mostrada en el mapa, o elimina el DTM."
-    },
     "loadingModel": "Cargando modelo",
     "loadingModelDesc": "Espera mientras cargamos tu modelo...",
     "registry": {
-      "layer1Title": "Inicialización del modelo",
-      "layer1Subtitle": "Nombre y período de simulación",
-      "layer2Title": "Selección de área",
-      "layer2Subtitle": "Define dónde vive el modelo",
-      "layer3Title": "Componentes de riesgo",
-      "layer3Subtitle": "Elige qué señales alimentan el modelo",
-      "layer4Title": "Revisión final",
-      "layer4Subtitle": "Comprobación antes de ejecutar",
-      "layer5Title": "Guardar y Calcular",
-      "layer5Subtitle": "Persistir e iniciar la ejecución"
+      "areaTitle": "Área",
+      "dateTitle": "Fecha",
+      "mapTitle": "Nuevo mapa de riesgo",
+      "mapSubtitle": "Elige una zona y un día"
     },
     "stepper": {
-      "stepOf": "Paso {{step}} de {{total}}",
-      "back": "Volver",
-      "continue": "Continuar",
-      "update": "Actualizar",
       "save": "Guardar",
-      "saving": "Guardando...",
-      "starting": "Iniciando...",
-      "saveAndRun": "Guardar y ejecutar",
-      "introTitle": "Nuevo modelo de incendio forestal",
-      "introSubtitle": "Vamos a configurar tu simulación",
-      "introDesc": "Seis pasos guiados para definir tu área, validar entradas y lanzar una simulación.",
-      "introProgressSaved": "Tu progreso se guarda automáticamente",
-      "introDontShow": "No volver a mostrar esta intro",
       "introCancel": "Cancelar",
-      "introStart": "Empezar",
-      "step": "PASO"
+      "showMap": "Mostrar mapa"
     },
     "layer1": {
       "suggestedNamesLabel": "Sugerencias",
       "suggestedName1": "Riesgo de incendio estival",
       "suggestedName2": "Vigilancia forestal costera",
       "suggestedName3": "Evaluación de laderas",
-      "suggestedName4": "Perspectiva semanal de incendios",
-      "noDates": "No hay fechas disponibles.",
-      "staticDateInfoAria": "Cómo se selecciona la fecha estática",
-      "purpose": "Nombra esta simulación de incendio y elige la ventana de fechas que quieres evaluar.",
-      "nextStepHint": "A continuación, delinearás el área geográfica en el mapa.",
-      "modelNameLabel": "Nombre del modelo",
-      "modelNamePlaceholder": "ej. Galicia Verano 2026 Riesgo de Incendio",
-      "modelNameHint": "Para poder encontrarlo después.",
-      "calcModeLabel": "Modo de cálculo",
-      "calcModeStatic": "Estático",
-      "calcModeDynamic": "Dinámico",
-      "calcModeHint": "Estático usa el flujo de trabajo de riesgo AOI para una fecha. Dinámico mantiene el modo para el flujo de trabajo dinámico.",
-      "staticHint": "Las ejecuciones estáticas usan una fecha meteorológica disponible. El tiempo de incendio se calcula a las 12:00 hora local estándar (13:00 en verano).",
-      "dynamicHint": "Las ejecuciones dinámicas mantienen el intervalo de fechas seleccionado. El tiempo de incendio se calcula a las 12:00 hora local estándar (13:00 en verano).",
-      "staticLoading": "Cargando fechas estáticas disponibles...",
-      "staticEmpty": "No hay fechas estáticas disponibles.",
-      "staticSelect": "Seleccionar una fecha",
-      "staticHottest": "Fecha estática con temperatura más alta: {{date}}",
-      "staticRange": "Fechas estáticas disponibles: {{start}} a {{end}}",
-      "dynamicLoading": "Cargando fechas dinámicas disponibles...",
-      "dynamicEmpty": "No hay fechas dinámicas disponibles.",
-      "dynamicSelected": "Rango seleccionado: {{start}} a {{end}} ({{days}} días).",
-      "dynamicSelectedOne": "Rango seleccionado: {{start}} a {{end}} (1 día).",
-      "dynamicSelectInside": "Selecciona un rango dentro de las fechas disponibles: {{start}} a {{end}}",
-      "dynamicAvailable": "Fechas dinámicas disponibles: {{start}} a {{end}}",
-      "hottest": "Más caluroso",
-      "calcModeInfoLabel": "Qué hace cada modo de cálculo",
-      "calcModeInfo": "El modo estático evalúa un solo día —una fecha meteorológica disponible— con el flujo de riesgo del AOI. El modo dinámico evalúa un intervalo de días y conserva la secuencia meteorológica diaria. Ambos calculan el tiempo de incendio a las 12:00 hora local estándar (13:00 en verano).",
-      "calcModeHintStatic": "El día más caluroso de cada año disponible.",
-      "calcModeHintDynamic": "Un rango de días, evaluado día a día.",
-      "modelNameQuestion": "¿Cómo quieres llamar a este modelo?",
-      "calcModeQuestion": "¿Cómo se debe calcular el riesgo?",
-      "periodQuestion": "¿Qué periodo debe evaluar?",
-      "calcModeStaticInfo": "La fecha se elige automáticamente: para cada año disponible, el día con la temperatura más alta, es decir, el peor escenario meteorológico del año. El tiempo de incendio se calcula a las 12:00 hora local estándar (13:00 en verano).",
-      "calcModeDynamicInfo": "Usted elige el intervalo y se evalúa tal cual: cada día se modela con su propio tiempo, y la ejecución destaca el día con el índice meteorológico de incendios más alto. El tiempo de incendio se calcula a las 12:00 hora local estándar (13:00 en verano)."
+      "suggestedName4": "Perspectiva semanal de incendios"
     },
     "layer2": {
-      "purpose": "Selecciona una región administrativa completa, dibuja un área o sube un límite GeoJSON.",
-      "nextStepHint": "A continuación validaremos el área seleccionada y las entradas del modelo.",
-      "terrainModel": "Modelo digital del terreno (MDT)",
-      "dtmHint": "GeoTIFF opcional (.tif) — su cobertura se muestra en el mapa",
-      "dtmInfo": "Un modelo digital del terreno: un GeoTIFF en el que cada píxel es la elevación del suelo. Súbelo primero para ver su cobertura en el mapa y dibuja después tu área dentro de ella. Se usa para derivar la pendiente y la orientación, y como malla de referencia espacial. Si no se indica, se utiliza el terreno regional incluido.",
-      "readingDtm": "Leyendo la cobertura del MDT…",
-      "coverageShown": "Cobertura mostrada en el mapa: dibuja tu área dentro del contorno.",
-      "drawArea": "Dibujar área",
-      "uploadGeoJson": "Subir GeoJSON",
-      "notSureFormat": "¿No estás seguro del formato?",
-      "formatDesc": "Polygon o MultiPolygon, WGS84 (EPSG:4326), en orden [lon, lat].",
-      "sample": "Ejemplo",
-      "statusUploaded": "Límite GeoJSON cargado de {{fileName}}.",
-      "statusUploadedNoName": "Límite GeoJSON cargado.",
-      "statusUploadPrompt": "Sube un archivo GeoJSON con geometría Polygon o MultiPolygon.",
-      "statusDrawn": "Área definida. Puedes seguir ajustándola o continuar.",
-      "statusDrawPrompt": "Haz clic en el mapa para dibujar tu área. Cierra el polígono para terminar y dibuja más si necesitas varias áreas.",
-      "areaSummary": "Resumen del área",
-      "regions": "{{count}} regiones",
-      "status": "Estado",
-      "statusUploadedLabel": "Subido",
-      "statusDrawnLabel": "Dibujado",
-      "statusNotSet": "No establecido",
-      "area": "Área",
-      "perimeter": "Perímetro",
-      "dtmLabel": "Modelo de terreno (DTM)",
-      "drawAreaLabel": "Dibujar área",
-      "uploadGeoJsonLabel": "Subir GeoJSON",
-      "formatHint": "Polygon o MultiPolygon, WGS84 (EPSG:4326), orden [lon, lat].",
-      "drawPrompt": "Haz clic en el mapa para dibujar tu área. Cierra el polígono para terminar.",
-      "drawToContinue": "Dibuja un área en el mapa para continuar.",
       "blockingUploadGeoJson": "Sube un archivo límite GeoJSON o vuelve a dibujar.",
       "blockingDrawArea": "Dibuja un área en el mapa para continuar.",
-      "selectRegion": "Seleccionar región completa",
       "regionResolving": "Buscando el límite administrativo…",
-      "regionMapSelected": "{{name}} seleccionada · haz clic en otra región para sustituirla",
       "regionMapPrompt": "Haz clic dentro de una región para seleccionar su límite completo",
-      "statusRegionSelected": "{{name}} seleccionada. Haz clic en otra región para sustituirla.",
-      "statusRegionPrompt": "Haz clic dentro de una región administrativa del mapa para seleccionar su límite completo.",
-      "regionCoverageWarning": "Se utiliza el límite administrativo completo. Los píxeles situados fuera de la cobertura sombreada de datos de incendios pueden no ser calculables.",
-      "statusRegionLabel": "Región seleccionada",
-      "blockingSelectRegion": "Haz clic dentro de una región administrativa del mapa para continuar.",
+      "regionMapPromptTouch": "Toca dentro de una región para seleccionar su límite completo",
       "regionNotFound": "No se encontró ningún límite administrativo aquí. Prueba a hacer clic más hacia el interior de la región.",
       "regionLookupFailed": "No se pudo cargar el límite administrativo. Comprueba tu conexión e inténtalo de nuevo.",
       "regionOutsideCoverage": "Ese punto está fuera del área con datos de incendios. Haz clic dentro de la zona sombreada.",
       "regionOutsideCoverageNamed": "Solo hay datos de incendios para {{regions}}. Haz clic dentro de la zona sombreada.",
-      "areaModeQuestion": "¿Cómo quieres definir el área?",
-      "areaCount": "Áreas",
-      "areaCountValue": "{{count}} áreas separadas"
-    },
-    "layer3": {
-      "purpose": "El tiempo de incendio y el terreno alimentan el modelo de riesgo ponderado con AHP; los incendios históricos se muestran como una capa superpuesta aparte. Los tres están activados por defecto y se recomiendan.",
-      "nextStepHint": "A continuación haremos una revisión final antes de guardar.",
-      "fwiLabel": "Clima de incendios (FWI)",
-      "fwiHint": "Viento, humedad, temperatura, sequía — el mayor impulsor de incendios",
-      "terrainLabel": "Terreno y pendiente",
-      "terrainHint": "La elevación, pendiente y aspecto influyen en la propagación",
-      "historicalLabel": "Incendios históricos",
-      "historicalHint": "Solo capa superpuesta: no cambia la puntuación de riesgo",
-      "historicalWeight": "Solo superposición",
-      "weatherWarning": "El clima de incendios es la señal de riesgo principal. Desactivarlo hace irrelevante la selección de fecha y produce un mapa de riesgo drásticamente subestimado. Mantenlo activado a menos que necesites una base sin clima.",
-      "customData": "Datos personalizados (opcional)",
-      "customDataDesc": "Traiga sus propios datos meteorológicos para esta área. Si se deja en blanco, se utilizan los datos regionales incluidos.",
-      "weatherStationData": "Datos de estación meteorológica",
-      "weatherStationHint": "Exportación de estación en Excel o CSV (.xlsx / .csv)",
-      "weatherStationInfo": "Mediciones meteorológicas horarias de una estación local — temperatura, humedad, viento y precipitación. Se usa para calcular el FWI para esta área. Sube una exportación Excel o CSV; si se omite, se usan los datos meteorológicos regionales.",
-      "coreSignalsNote": "La vegetación (NDVI) y las infraestructuras forman parte del modelo siempre y no se pueden desactivar. Al desactivar una señal de arriba se elimina su contribución del cálculo de pesos; la ejecución continúa con las señales restantes.",
-      "precomputedLabel": "Mapa regional precalculado",
-      "precomputedInfo": "Cada noche se analiza toda la región con todas las capas de riesgo activadas. Si tu fecha está cubierta, el resultado de tu área se recorta de ese mapa y llega en segundos. Desactívalo (o cambia las capas de abajo) para calcular cada paso específicamente para tu área (~1-2 minutos).",
-      "precomputedOnHint": "Resultado en segundos, recortado del análisis nocturno de toda la región. Las tres capas de riesgo de abajo se incluyen y por eso están bloqueadas.",
-      "precomputedOffHint": "Cálculo completo para tu área exacta (~1-2 minutos); puedes activar o desactivar capas individuales abajo.",
-      "precomputedRange": "Los mapas precalculados cubren exactamente un día: seleccione la misma fecha de inicio y fin para usar uno. Para un intervalo, el modelo calcula cada día para su zona y destaca el día con el índice meteorológico de incendios más alto (~1-2 minutos).",
-      "precomputedStaticMode": "Los mapas precalculados solo existen para evaluaciones dinámicas. El modelo calculará todos los pasos para tu área.",
-      "precomputedUnavailable": "El análisis nocturno aún no ha procesado esta fecha. El modelo calculará todos los pasos para tu área.",
-      "lockedByPrecomputed": "Incluida en el mapa regional precalculado. Desactiva el interruptor de precalculado de arriba para personalizar las capas.",
-      "signalsQuestion": "¿Qué señales deben alimentar el modelo de riesgo?",
-      "precomputedInfoLabel": "Sobre el mapa regional precalculado",
-      "fwiInfo": "El Fire Weather Index combina viento, humedad relativa, temperatura y sequía en una medida de la facilidad con que un incendio se iniciaría y propagaría. La meteorología tiene el segundo mayor peso después de la vegetación. En las ejecuciones dinámicas también incluye la temperatura de la superficie terrestre.",
-      "terrainInfo": "La pendiente, la altitud y la orientación determinan cómo se mueve el fuego: se acelera cuesta arriba y las laderas soleadas se secan antes. Se deriva del modelo digital del terreno de tu área.",
-      "historicalInfo": "Zonas quemadas en temporadas anteriores, detectadas con imágenes de satélite cerca de focos de incendio registrados. Se muestra como capa superpuesta de contexto; no tiene peso en el modelo de riesgo ni cambia las clases de riesgo.",
-      "weightPercent": "{{value}} % de peso"
-    },
-    "layer4": {
-      "purpose": "Validación en tiempo real de la configuración. Los bloqueos deben resolverse en sus respectivos pasos antes de iniciar la ejecución.",
-      "nextStepHint": "Luego guardarás el modelo e iniciarás el cálculo.",
-      "missingModelName": "Falta — vuelva al Paso 1.",
-      "missingDates": "Falta la fecha de inicio o fin.",
-      "loadingStatic": "Cargando fechas estáticas disponibles…",
-      "staticSingleDate": "El modo estático requiere una sola fecha.",
-      "staticNotInWindow": "La fecha {{date}} no está en la ventana de fechas estáticas disponibles.",
-      "staticRunOn": "Ejecución estática el {{date}}.",
-      "loadingDynamic": "Cargando fechas dinámicas disponibles…",
-      "dynamicRequiresBefore": "El modo dinámico requiere que el inicio sea antes del final.",
-      "dynamicUnavailableDates": "El rango de fechas dinámico seleccionado contiene fechas no disponibles.",
-      "dynamicRange": "Dinámico {{start}} → {{end}}.",
-      "noGeoJson": "No se subió GeoJSON.",
-      "noPolygon": "No se dibujó polígono en el mapa.",
-      "uploadIncomplete": "Subida de GeoJSON incompleta.",
-      "areaDetails": "{{count}} regiones · {{area}}",
-      "areaDetailsSingle": "1 región · {{area}}",
-      "weatherDisabledWarn": "Clima de incendios (FWI) está desactivado — el riesgo será significativamente subestimado y la fecha se vuelve irrelevante.",
-      "allSignalsActive": "Todas las señales de riesgo activas (clima + terreno + historia).",
-      "someSignalsActive": "Ejecutando con {{count}} de 3 señales opcionales — el resultado diferirá del modelo completo.",
-      "bufferDistance": "{{buffer}} m alrededor del AOI.",
-      "blockers": "{{count}} bloqueos — soluciónelos antes de ejecutar.",
-      "blockersSingle": "1 bloqueo — soluciónelo antes de ejecutar.",
-      "warnings": "{{count}} advertencias — revíselas antes de ejecutar.",
-      "warningsSingle": "1 advertencia — revísela antes de ejecutar.",
-      "allPassed": "Todas las comprobaciones pasaron. Listo para guardar y calcular.",
-      "labels": {
-        "modelName": "Nombre del modelo",
-        "timeframe": "Marco temporal",
-        "areaOfInterest": "Área de interés",
-        "riskComponents": "Componentes de riesgo",
-        "bufferDistance": "Distancia de búfer"
-      },
-      "noRegionSelected": "No hay ninguna región administrativa seleccionada.",
-      "selectedRegionDetails": "{{name}} · {{area}}"
-    },
-    "layer5": {
-      "purpose": "Revise la configuración del modelo antes de guardar. El cálculo usará las fechas seleccionadas, área y elecciones de fuentes de datos.",
-      "looksGood": "¿Todo se ve bien? Presione ",
-      "below": " abajo.",
-      "drawn": "dibujada",
-      "notDrawn": "no dibujada",
-      "coreOnly": "solo base (veg + infra)",
-      "labels": {
-        "modelName": "Nombre del modelo",
-        "from": "Desde",
-        "to": "Hasta",
-        "mode": "Modo",
-        "dailyRun": "Hora del tiempo de incendio",
-        "buffer": "Búfer",
-        "area": "Área",
-        "riskComponents": "Componentes de riesgo"
-      },
-      "dailyRunInfo": "El tiempo de incendio (FWI) se calcula para cada día a las 12:00 hora local estándar (13:00 en verano), la hora de observación estándar del sistema canadiense FWI.",
-      "dailyRunValue": "12:00 hora estándar"
+      "blockingSelectBoundary": "Elige una provincia o un municipio, o haz clic en uno del mapa, para continuar.",
+      "regionMapMulti": "Zonas seleccionadas: {{count}} · haz clic en una región para añadirla y otra vez para quitarla",
+      "regionMapMultiTouch": "Zonas seleccionadas: {{count}} · toca una región para añadirla y otra vez para quitarla"
     },
     "coverage": {
-      "legendLine": "Línea discontinua: cobertura de datos disponible",
       "title": "Cobertura de datos de incendios",
       "unavailable": "Cobertura no disponible",
       "exactFootprint": "Huella raster exacta",
-      "mainFootprint": "{{percent}}% del área",
-      "data": "Datos",
-      "noData": "Sin datos",
-      "useShaded": "Use áreas sombreadas",
-      "requiredAvailable": "Entradas de incendios requeridas están disponibles.",
-      "requiredAvailableDates": "Entradas de incendios requeridas disponibles para {{dates}}.",
-      "avoidBlank": "Evite espacios en blanco",
-      "blankDesc": "Las áreas en blanco no tienen datos raster fuente válidos para el cálculo.",
-      "availableData": "Datos de incendios disponibles"
+      "availableData": "Datos de incendios disponibles",
+      "legendData": "Sombreado: datos de incendios disponibles",
+      "legendOwn": "Sombreado: donde puedes crear modelos",
+      "hide": "Ocultar",
+      "subtitle": "Elige el área del modelo dentro",
+      "legendInside": "Área dentro: el modelo puede ejecutarse",
+      "legendOutside": "Área fuera: sin datos, no se puede ejecutar"
     },
-    "stepPurposeShow": "¿Qué es este paso?",
-    "stepPurposeHide": "Ocultar la información del paso",
     "save": {
       "createFailed": "No se pudo crear el modelo. Inténtalo de nuevo.",
       "updateFailed": "No se pudo guardar el modelo. Inténtalo de nuevo.",
-      "uploadFailed": "El modelo se guardó, pero no se pudieron subir sus archivos de entrada.",
-      "calculationFailed": "El modelo se guardó, pero no se pudo iniciar el cálculo."
+      "mapFailed": "El modelo se guardó, pero no se pudo preparar el mapa.",
+      "customArea": "Área personalizada"
     },
-    "wizard": {
-      "question": "Pregunta {{index}}",
-      "steps": "Pasos del modelo"
+    "date": {
+      "loading": "Cargando fechas disponibles…",
+      "empty": "Todavía no hay mapas de riesgo listos. Vuelve a intentarlo más tarde.",
+      "blocking": "Elige una fecha para continuar.",
+      "emptySeason": "Todavía no hay datos para ningún día de la campaña. Vuelve a consultarlo más tarde.",
+      "calendarLabel": "Fecha de evaluación",
+      "readyShort": "mapa listo, se abre al instante",
+      "onDemandShort": "se calcula para tu zona, puede tardar 20 min o más",
+      "legendReady": "Mapa listo",
+      "modeDynamic": "Rango de fechas",
+      "modeStatic": "Día más caluroso",
+      "staticHint": "Peor escenario meteorológico: el día más caluroso de cada año con datos.",
+      "staticEmpty": "Aún no hay ningún día más caluroso disponible.",
+      "hottestOf": "Día más caluroso de {{year}}",
+      "staticShort": "día más caluroso de {{year}} · se calcula para tu zona, puede tardar 20 min o más",
+      "rangeShort": "{{count}} días, cada uno con su propio tiempo · se calcula para tu zona, puede tardar 20 min o más",
+      "rangeHint": "Haz clic en el primer y el último día. Haz clic dos veces en un día para elegir solo ese día.",
+      "rangeReadyShort": "{{count}} días · mapas listos, se abre en un minuto aprox."
+    },
+    "area": {
+      "modeRegion": "Región",
+      "modeDraw": "Dibujar",
+      "modeUpload": "Subir",
+      "clear": "Borrar área",
+      "uploadChoose": "Elige un archivo GeoJSON",
+      "uploadFormat": "Polygon o MultiPolygon, WGS84",
+      "sample": "Descargar un archivo de ejemplo",
+      "drawnArea": "Área dibujada",
+      "drawHint": "Haz clic en el mapa para añadir puntos. Haz clic en el primer punto para cerrar la forma.",
+      "multiHint": "Elige varias provincias o municipios, o haz clic en ellos en el mapa. Vuelve a hacer clic para quitarlos.",
+      "removeArea": "Quitar {{name}}",
+      "clearAll": "Quitar todo",
+      "countSummary": "{{count}} zonas"
+    },
+    "name": {
+      "label": "Nombre del modelo",
+      "optional": "Opcional"
     }
   },
   "apiTokens": {
@@ -2406,61 +2202,132 @@
       "fixed": "Corregido"
     },
     "items": {
-      "families": {
-        "title": "Versiones de modelos agrupadas",
-        "description": "Cada modelo aparece ahora una sola vez, con sus copias agrupadas debajo. El modelo original queda arriba y la insignia de versiones despliega sus copias, de la más antigua a la más reciente.",
-        "where": "Panel de modelos → lista de modelos"
+      "dayStepper": {
+        "title": "Cambiar de día en el mapa",
+        "description": "Pasa al día anterior o siguiente, o elige cualquier día con datos en el calendario. Los días preparados se abren en segundos.",
+        "where": "Resultados → parte superior del mapa"
       },
-      "tabs": {
-        "title": "Pestañas de estado",
-        "description": "Cambia entre Todos, Fijados, En curso, Completados, Borradores y Fallidos. La búsqueda y el filtro de periodo funcionan en cada pestaña.",
-        "where": "Panel de modelos → encima de la lista"
+      "rangeModes": {
+        "title": "Rangos de fechas y día más caluroso",
+        "description": "Evalúa un día, un rango de días día a día o el día más caluroso del año. Los rangos de días preparados se abren en un minuto aprox.",
+        "where": "Nuevo modelo → Fecha"
       },
-      "pinning": {
-        "title": "Fijar modelos",
-        "description": "Un modelo fijado se queda arriba en la lista. Fijar cualquier versión mantiene arriba toda la familia, y la pestaña Fijados los reúne en un solo lugar.",
-        "where": "Fila del modelo → icono de chincheta"
+      "multiArea": {
+        "title": "Varias zonas en un modelo",
+        "description": "Elige varias provincias o municipios, o haz clic en ellos en el mapa, y evalúalos juntos.",
+        "where": "Nuevo modelo → Área"
       },
-      "newBadge": {
-        "title": "Insignia de nuevos resultados",
-        "description": "Los modelos terminados recientemente reciben la insignia Nuevo. Pasa el cursor para ver cuándo terminó la simulación.",
-        "where": "Fila del modelo → junto al título"
+      "sidebar": {
+        "title": "Barra lateral desplegable",
+        "description": "Abre la barra lateral para ver cada sección con su nombre o contráela a iconos. Se recuerda tu elección.",
+        "where": "Barra lateral → ⇥ / ⇤"
       },
-      "coordinates": {
-        "title": "Búsqueda por coordenadas",
-        "description": "Escribe latitud y longitud en la búsqueda del mapa para ir directamente a un lugar, además de la búsqueda por nombre.",
-        "where": "Mapa → barra de búsqueda"
+      "creation": {
+        "title": "Crear un modelo en un panel",
+        "description": "Nombre, área y fecha en un solo panel, con nombres de ejemplo, calendario de mapas listos y Guardar o Ver mapa.",
+        "where": "Nuevo modelo"
       },
-      "tour": {
-        "title": "Visita guiada rediseñada",
-        "description": "La visita recorre paso a paso el panel, el mapa y las herramientas, con puntos de sección y navegación con flechas.",
-        "where": "Menú Ayuda → Reiniciar visita"
+      "dashboard": {
+        "title": "Panel de modelos más claro",
+        "description": "Puntuación de riesgo con color, territorio, duración junto al estado, versiones bajo cada nombre y barra de selección.",
+        "where": "Panel de modelos"
       },
-      "docs": {
-        "title": "Documentación integrada",
-        "description": "Las guías y referencias se abren dentro de la aplicación, así no pierdes tu sitio.",
-        "where": "Menú Ayuda → Documentación"
+      "notifications": {
+        "title": "Nuevo aviso de mapa listo",
+        "description": "Un aviso más claro cuando el mapa está listo, con botón Ver mapa y sin tapar las herramientas del mapa.",
+        "where": "Arriba a la derecha, tras un cálculo"
       },
-      "shortcuts": {
-        "title": "Atajos de teclado",
-        "description": "Haz zoom, mueve el mapa y controla el relieve 3D con el teclado. El panel de atajos del mapa muestra todas las teclas.",
-        "where": "Mapa → panel de atajos"
+      "counts": {
+        "title": "Los recuentos coinciden con la lista",
+        "description": "Cada pestaña cuenta exactamente lo que muestra, en el espacio de trabajo actual y con tu búsqueda y filtros.",
+        "where": "Panel de modelos → pestañas"
       },
-      "fireWeather": {
-        "title": "Etiquetas de meteorología de incendios corregidas",
-        "description": "El configurador muestra ahora la hora meteorológica correcta, los pesos de los factores y las etiquetas del día pico.",
-        "where": "Nueva simulación → configurador"
-      },
-      "sharing": {
-        "title": "Copiar y compartir entre espacios",
-        "description": "Los modelos ya se pueden copiar y compartir entre espacios de trabajo sin perder el acceso.",
-        "where": "Fila del modelo → menú …"
-      },
-      "dateField": {
-        "title": "Disponibilidad en el campo de fecha",
-        "description": "El campo de fecha ya no indica que no hay fechas cuando existen fechas válidas.",
-        "where": "Nueva simulación → rango de fechas"
+      "security": {
+        "title": "Protección de solicitudes",
+        "description": "Se bloquean los cambios hechos desde otra web, para que una página maliciosa no actúe en tu nombre.",
+        "where": "En toda la aplicación"
       }
     }
+  },
+  "boundaries": {
+    "levels": {
+      "country": "País",
+      "community": "Comunidad autónoma",
+      "province": "Provincia",
+      "municipality": "Municipio"
+    },
+    "select": "Seleccionar…",
+    "loading": "Cargando…",
+    "search": "Buscar…",
+    "noResults": "Sin resultados.",
+    "noData": "Sin datos",
+    "clear": "Borrar",
+    "applying": "Cargando límite…",
+    "unavailable": "Las listas no están disponibles ahora. Haz clic en el mapa.",
+    "loadFailed": "No se pudo cargar este límite. Inténtalo de nuevo o haz clic en el mapa.",
+    "unavailableShort": "Listas no disponibles. Haz clic en el mapa.",
+    "retry": "Reintentar",
+    "change": "Cambiar"
+  },
+  "areaAccess": {
+    "action": "Acceso por zona",
+    "add": "Añadir zona",
+    "added": "Añadida",
+    "allAreas": "Todas las zonas",
+    "column": "Zonas",
+    "editGroup": "Editar grupo",
+    "fromGroups": "De los grupos",
+    "groupEmpty": "Sin zonas. Este grupo no limita a sus miembros.",
+    "groupNoAreas": "Este grupo no tiene zonas",
+    "groupSubtitle": "Todos los miembros del grupo pueden crear y ejecutar modelos en estas zonas.",
+    "groupTitle": "Zonas del grupo {{name}}",
+    "limitNotice": "Puedes crear modelos en: {{areas}}.",
+    "loadFailed": "No se pudo cargar el acceso por zona.",
+    "none": "Sin zonas.",
+    "ownAreas": "Zonas adicionales de este usuario",
+    "pickerHint": "Elige una comunidad, provincia o municipio. Una zona mayor incluye todo lo que contiene.",
+    "remove": "Quitar zona",
+    "savedGroup": "Acceso por zona guardado para el grupo {{name}}.",
+    "savedUser": "Acceso por zona guardado para {{name}}.",
+    "saveFailed": "No se pudo guardar el acceso por zona.",
+    "subtitle": "Dónde puede {{email}} crear y ejecutar modelos.",
+    "title": "Acceso por zona",
+    "unknown": "No disponible",
+    "userEmpty": "Sin zonas. El usuario puede modelar donde el motor tenga datos.",
+    "userEmptyGroup": "Sin zonas adicionales. El usuario puede modelar en las zonas de su grupo.",
+    "yourAreas": "Zonas donde puedes crear modelos",
+    "yourArea": "Tu zona",
+    "limitNoticeCount": "Puedes crear modelos en {{count}} zonas: {{areas}}",
+    "showMore": "+{{count}} más",
+    "showLess": "Mostrar menos",
+    "accessAction": "Acceso: zonas y periodos",
+    "accessSubtitle": "Dónde y cuándo {{email}} puede crear y ejecutar modelos.",
+    "accessTitle": "Acceso",
+    "groupAccessSubtitle": "Todos los miembros pueden crear y ejecutar modelos en estas zonas y periodos.",
+    "groupAccessTitle": "Acceso del grupo {{name}}",
+    "savedGroupAccess": "Acceso guardado para el grupo {{name}}.",
+    "savedUserAccess": "Acceso guardado para {{name}}.",
+    "tabAreas": "Zonas",
+    "unsaved": "Sin guardar"
+  },
+  "periodAccess": {
+    "add": "Añadir periodo",
+    "allDates": "Todas las fechas",
+    "column": "Periodos",
+    "groupEmpty": "Sin periodos. Este grupo no limita a sus miembros.",
+    "groupNone": "Este grupo no tiene periodos",
+    "hint": "Ambos días incluidos. Todo el rango del modelo debe caber en un periodo.",
+    "limitNotice": "Puedes modelar fechas en: {{periods}}.",
+    "none": "Sin periodos.",
+    "own": "Periodos adicionales de este usuario",
+    "remove": "Quitar periodo",
+    "tab": "Periodos",
+    "userEmpty": "Sin periodos. El usuario puede modelar cualquier fecha con datos.",
+    "userEmptyGroup": "Sin periodos adicionales. Puede modelar en los periodos de su grupo.",
+    "yourPeriods": "Fechas que puedes modelar",
+    "calendarLabel": "Fechas del periodo",
+    "selected": "Seleccionado",
+    "pickHint": "Haz clic en el primer y último día",
+    "show": "Mostrar en el calendario"
   }
 }
