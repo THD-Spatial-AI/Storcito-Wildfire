@@ -1553,7 +1553,7 @@
       "paletteDefault": "Standard",
       "paletteDefaultHint": "Green to red.",
       "paletteCb": "Colour-blind friendly",
-      "paletteCbHint": "Yellow to dark brown, readable with any colour vision.",
+      "paletteCbHint": "Alternative colours with clearer lightness differences.",
       "motionTitle": "Motion",
       "motionSystem": "Follow system",
       "motionSystemHint": "Uses your device setting.",
@@ -1561,7 +1561,22 @@
       "motionReduceHint": "No animations or map fly-to effects.",
       "inputTitle": "Pointer and touch",
       "largeTargets": "Larger buttons",
-      "largeTargetsHint": "Buttons, menus and checkboxes at least 44 px."
+      "largeTargetsHint": "Buttons, menus and checkboxes at least 44 px.",
+      "keyboardTitle": "Keyboard",
+      "singleKeys": "Single-key shortcuts",
+      "singleKeysHint": "Enable letter, symbol and space shortcuts on maps.",
+      "shortcutHelp": "View keyboard shortcuts",
+      "shortcutsDisabled": "Single-key shortcuts are disabled.",
+      "shortcutContext": "Focus the map to use arrow keys. Available actions depend on the current page.",
+      "mapTitle": "Maps and results",
+      "riskLabels": "Risk class numbers",
+      "riskLabelsHint": "Show class numbers 1–5 inside mapped risk areas.",
+      "riskPatterns": "Risk patterns",
+      "riskPatternsHint": "Use a different pattern for each risk class, alongside its colour.",
+      "resultsView": "Preferred results view",
+      "mapViewHint": "Explore results on an interactive map.",
+      "tableView": "Table",
+      "tableViewHint": "Read risk categories, dates and areas in tables."
     }
   },
   "simulationComparison": {
@@ -1743,6 +1758,7 @@
       "loadFailed": "Failed to load model results",
       "layerIncomplete": "Layer configuration is incomplete",
       "layerLoad": "Failed to load layer from GeoServer",
+      "layerPublishFailed": "Your results are saved, but the risk map could not be published.",
       "tileLoad": "Some tiles failed to load from GeoServer ({{count}})"
     },
     "loadingWorkspace": "Loading workspace…",
@@ -1867,6 +1883,25 @@
     "cell": {
       "classOf": "class {{value}} of 5",
       "none": "No risk value here"
+    },
+    "table": {
+      "title": "Results table",
+      "location": "Location",
+      "period": "Assessment period",
+      "risk": "Risk class",
+      "score": "Mean risk score",
+      "area": "Analyzed area (km²)",
+      "affected": "High + very high area (km²)",
+      "summary": "Model assessment",
+      "distribution": "Risk distribution",
+      "share": "Share (%)",
+      "estimatedArea": "Estimated area (km²)",
+      "samplingNote": "Distribution and estimated areas are based on {{count}} valid samples.",
+      "daily": "Daily risk results",
+      "date": "Date",
+      "loadFailed": "Risk data could not be loaded. Please try again.",
+      "notReady": "Risk data is not available yet.",
+      "dailyFailed": "Daily risk data could not be loaded. The model assessment remains available."
     }
   },
   "landing": {

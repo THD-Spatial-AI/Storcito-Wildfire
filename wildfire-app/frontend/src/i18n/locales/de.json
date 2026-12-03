@@ -1553,7 +1553,7 @@
       "paletteDefault": "Standard",
       "paletteDefaultHint": "Grün bis Rot.",
       "paletteCb": "Farbenblind-freundlich",
-      "paletteCbHint": "Gelb bis Dunkelbraun, lesbar bei jedem Farbsehen.",
+      "paletteCbHint": "Alternative Farben mit deutlicheren Helligkeitsunterschieden.",
       "motionTitle": "Bewegung",
       "motionSystem": "Wie im System",
       "motionSystemHint": "Nutzt die Einstellung Ihres Geräts.",
@@ -1561,7 +1561,22 @@
       "motionReduceHint": "Keine Animationen oder Kartenflüge.",
       "inputTitle": "Zeiger und Touch",
       "largeTargets": "Größere Schaltflächen",
-      "largeTargetsHint": "Schaltflächen, Menüs und Kontrollkästchen mindestens 44 px."
+      "largeTargetsHint": "Schaltflächen, Menüs und Kontrollkästchen mindestens 44 px.",
+      "keyboardTitle": "Tastatur",
+      "singleKeys": "Einzeltasten-Kürzel",
+      "singleKeysHint": "Buchstaben-, Zeichen- und Leertasten-Kürzel auf Karten aktivieren.",
+      "shortcutHelp": "Tastenkürzel anzeigen",
+      "shortcutsDisabled": "Einzeltasten-Kürzel sind deaktiviert.",
+      "shortcutContext": "Die Karte fokussieren, um Pfeiltasten zu verwenden. Verfügbare Aktionen hängen von der Seite ab.",
+      "mapTitle": "Karten und Ergebnisse",
+      "riskLabels": "Risikoklassennummern",
+      "riskLabelsHint": "Klassennummern 1–5 in den kartierten Risikoflächen anzeigen.",
+      "riskPatterns": "Risikomuster",
+      "riskPatternsHint": "Jede Risikoklasse zusätzlich zur Farbe mit einem eigenen Muster darstellen.",
+      "resultsView": "Bevorzugte Ergebnisansicht",
+      "mapViewHint": "Ergebnisse auf einer interaktiven Karte erkunden.",
+      "tableView": "Tabelle",
+      "tableViewHint": "Risikokategorien, Daten und Flächen in Tabellen lesen."
     }
   },
   "simulationComparison": {
@@ -1761,6 +1776,7 @@
     "errors": {
       "layerIncomplete": "Die Ebenenkonfiguration ist unvollständig",
       "layerLoad": "Ebene konnte nicht von GeoServer geladen werden",
+      "layerPublishFailed": "Ihre Ergebnisse sind gespeichert, aber die Risikokarte konnte nicht veröffentlicht werden.",
       "loadFailed": "Modellergebnisse konnten nicht geladen werden",
       "noId": "Keine Modell-ID angegeben",
       "tileLoad": "Einige Kacheln konnten nicht von GeoServer geladen werden ({{count}})"
@@ -1867,6 +1883,25 @@
     "cell": {
       "classOf": "Klasse {{value}} von 5",
       "none": "Hier kein Risikowert"
+    },
+    "table": {
+      "title": "Ergebnistabelle",
+      "location": "Ort",
+      "period": "Bewertungszeitraum",
+      "risk": "Risikoklasse",
+      "score": "Mittlerer Risikowert",
+      "area": "Analysierte Fläche (km²)",
+      "affected": "Hohe + sehr hohe Risikofläche (km²)",
+      "summary": "Modellbewertung",
+      "distribution": "Risikoverteilung",
+      "share": "Anteil (%)",
+      "estimatedArea": "Geschätzte Fläche (km²)",
+      "samplingNote": "Verteilung und geschätzte Flächen basieren auf {{count}} gültigen Stichproben.",
+      "daily": "Tägliche Risikoergebnisse",
+      "date": "Datum",
+      "loadFailed": "Risikodaten konnten nicht geladen werden. Bitte erneut versuchen.",
+      "notReady": "Risikodaten sind noch nicht verfügbar.",
+      "dailyFailed": "Tägliche Risikodaten konnten nicht geladen werden. Die Modellbewertung bleibt verfügbar."
     }
   },
   "landing": {

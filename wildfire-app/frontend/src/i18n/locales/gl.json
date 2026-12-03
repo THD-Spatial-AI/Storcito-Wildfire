@@ -1553,7 +1553,7 @@
       "paletteDefault": "Estándar",
       "paletteDefaultHint": "De verde a vermello.",
       "paletteCb": "Apto para daltonismo",
-      "paletteCbHint": "De amarelo a marrón escuro, lexible con calquera visión da cor.",
+      "paletteCbHint": "Cores alternativas con diferenzas de luminosidade máis claras.",
       "motionTitle": "Movemento",
       "motionSystem": "Segundo o sistema",
       "motionSystemHint": "Usa o axuste do teu dispositivo.",
@@ -1561,7 +1561,22 @@
       "motionReduceHint": "Sen animacións nin desprazamentos animados do mapa.",
       "inputTitle": "Punteiro e táctil",
       "largeTargets": "Botóns máis grandes",
-      "largeTargetsHint": "Botóns, menús e caixas de polo menos 44 px."
+      "largeTargetsHint": "Botóns, menús e caixas de polo menos 44 px.",
+      "keyboardTitle": "Teclado",
+      "singleKeys": "Atallos dunha tecla",
+      "singleKeysHint": "Activar atallos de letras, símbolos e espazo nos mapas.",
+      "shortcutHelp": "Ver atallos de teclado",
+      "shortcutsDisabled": "Os atallos dunha tecla están desactivados.",
+      "shortcutContext": "Enfoca o mapa para usar as frechas. As accións dispoñibles dependen da páxina.",
+      "mapTitle": "Mapas e resultados",
+      "riskLabels": "Números de clase de risco",
+      "riskLabelsHint": "Amosar os números de clase 1–5 dentro das zonas de risco.",
+      "riskPatterns": "Patróns de risco",
+      "riskPatternsHint": "Usar un patrón distinto para cada clase de risco, ademais da cor.",
+      "resultsView": "Vista de resultados preferida",
+      "mapViewHint": "Explorar resultados nun mapa interactivo.",
+      "tableView": "Táboa",
+      "tableViewHint": "Consultar categorías de risco, datas e superficies en táboas."
     }
   },
   "simulationComparison": {
@@ -1743,6 +1758,7 @@
       "loadFailed": "Non se puideron cargar os resultados do modelo",
       "layerIncomplete": "A configuración da capa está incompleta",
       "layerLoad": "Non se puido cargar a capa desde GeoServer",
+      "layerPublishFailed": "Os resultados están gardados, pero non se puido publicar o mapa de risco.",
       "tileLoad": "Algunhas teselas non se cargaron desde GeoServer ({{count}})"
     },
     "loadingWorkspace": "Cargando espazo de traballo…",
@@ -1867,6 +1883,25 @@
     "cell": {
       "classOf": "clase {{value}} de 5",
       "none": "Sen valor de risco aquí"
+    },
+    "table": {
+      "title": "Táboa de resultados",
+      "location": "Localización",
+      "period": "Período de avaliación",
+      "risk": "Clase de risco",
+      "score": "Puntuación media de risco",
+      "area": "Superficie analizada (km²)",
+      "affected": "Superficie de risco alto + moi alto (km²)",
+      "summary": "Avaliación do modelo",
+      "distribution": "Distribución do risco",
+      "share": "Proporción (%)",
+      "estimatedArea": "Superficie estimada (km²)",
+      "samplingNote": "A distribución e as superficies estimadas baséanse en {{count}} mostras válidas.",
+      "daily": "Resultados diarios de risco",
+      "date": "Data",
+      "loadFailed": "Non se puideron cargar os datos de risco. Téntao de novo.",
+      "notReady": "Os datos de risco aínda non están dispoñibles.",
+      "dailyFailed": "Non se puideron cargar os datos diarios. A avaliación do modelo segue dispoñible."
     }
   },
   "landing": {

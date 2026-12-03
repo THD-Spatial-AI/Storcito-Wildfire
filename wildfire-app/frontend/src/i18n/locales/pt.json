@@ -563,7 +563,7 @@
       "paletteDefault": "Padrão",
       "paletteDefaultHint": "De verde a vermelho.",
       "paletteCb": "Adequado a daltonismo",
-      "paletteCbHint": "De amarelo a castanho escuro, legível com qualquer visão de cores.",
+      "paletteCbHint": "Cores alternativas com diferenças de luminosidade mais claras.",
       "motionTitle": "Movimento",
       "motionSystem": "Seguir o sistema",
       "motionSystemHint": "Usa a definição do seu dispositivo.",
@@ -571,7 +571,22 @@
       "motionReduceHint": "Sem animações nem deslocações animadas do mapa.",
       "inputTitle": "Ponteiro e toque",
       "largeTargets": "Botões maiores",
-      "largeTargetsHint": "Botões, menus e caixas com pelo menos 44 px."
+      "largeTargetsHint": "Botões, menus e caixas com pelo menos 44 px.",
+      "keyboardTitle": "Teclado",
+      "singleKeys": "Atalhos de uma tecla",
+      "singleKeysHint": "Ativar atalhos de letras, símbolos e espaço nos mapas.",
+      "shortcutHelp": "Ver atalhos de teclado",
+      "shortcutsDisabled": "Os atalhos de uma tecla estão desativados.",
+      "shortcutContext": "Foque o mapa para usar as setas. As ações disponíveis dependem da página.",
+      "mapTitle": "Mapas e resultados",
+      "riskLabels": "Números de classe de risco",
+      "riskLabelsHint": "Mostrar os números de classe 1–5 nas áreas de risco.",
+      "riskPatterns": "Padrões de risco",
+      "riskPatternsHint": "Usar um padrão diferente para cada classe de risco, além da cor.",
+      "resultsView": "Vista de resultados preferida",
+      "mapViewHint": "Explorar resultados num mapa interativo.",
+      "tableView": "Tabela",
+      "tableViewHint": "Consultar categorias de risco, datas e áreas em tabelas."
     }
   },
   "map": {
@@ -1083,6 +1098,7 @@
       "loadFailed": "Não foi possível carregar os resultados do modelo",
       "layerIncomplete": "A configuração da camada está incompleta",
       "layerLoad": "Não foi possível carregar a camada do GeoServer",
+      "layerPublishFailed": "Os resultados estão guardados, mas não foi possível publicar o mapa de risco.",
       "tileLoad": "Alguns mosaicos não foram carregados do GeoServer ({{count}})"
     },
     "loadingWorkspace": "A carregar o espaço de trabalho…",
@@ -1207,6 +1223,25 @@
     "cell": {
       "classOf": "classe {{value}} de 5",
       "none": "Sem valor de risco aqui"
+    },
+    "table": {
+      "title": "Tabela de resultados",
+      "location": "Localização",
+      "period": "Período de avaliação",
+      "risk": "Classe de risco",
+      "score": "Pontuação média de risco",
+      "area": "Área analisada (km²)",
+      "affected": "Área de risco alto + muito alto (km²)",
+      "summary": "Avaliação do modelo",
+      "distribution": "Distribuição do risco",
+      "share": "Proporção (%)",
+      "estimatedArea": "Área estimada (km²)",
+      "samplingNote": "A distribuição e as áreas estimadas baseiam-se em {{count}} amostras válidas.",
+      "daily": "Resultados diários de risco",
+      "date": "Data",
+      "loadFailed": "Não foi possível carregar os dados de risco. Tente novamente.",
+      "notReady": "Os dados de risco ainda não estão disponíveis.",
+      "dailyFailed": "Não foi possível carregar os dados diários. A avaliação do modelo continua disponível."
     }
   },
   "notifications": {
