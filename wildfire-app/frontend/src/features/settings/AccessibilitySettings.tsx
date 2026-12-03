@@ -6,6 +6,8 @@ import { RISK_PALETTES } from "@/lib/riskPalette";
 import { useAccessibilityStore, type MotionPreference, type RiskPalette } from "@/features/settings/store/accessibility";
 import DataDisplaySettings from "@/features/settings/DataDisplaySettings";
 import { SettingsSection } from "@/features/settings/SettingsSection";
+import { MapShortcutsPanel } from "@/components/map-controls/MapShortcutsPanel";
+import { RiskClassSwatch } from "@/components/shared/RiskClassSwatch";
 
 interface ToggleRowProps {
 	label: string;
@@ -37,30 +39,31 @@ interface ChoiceProps<T extends string> {
 
 // radio cards
 function Choice<T extends string>({ name, value, options, onChange }: ChoiceProps<T>) {
+	const groupId = useId();
 	return (
-		<div role="radiogroup" aria-label={name} className="grid max-w-xl gap-2 sm:grid-cols-2">
-			{options.map((option) => {
+		<fieldset className="grid max-w-xl gap-2 sm:grid-cols-2">
+			<legend className="sr-only">{name}</legend>
+			{options.map((option, index) => {
 				const active = option.value === value;
 				return (
-					<button
+					<label
 						key={option.value}
-						type="button"
-						role="radio"
 						data-card
-						aria-checked={active}
-						onClick={() => onChange(option.value)}
 						className={cn(
-							"rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+							"cursor-pointer rounded-xl border p-3 text-left transition-colors focus-within:ring-2 focus-within:ring-ring",
 							active ? "border-foreground bg-muted/60" : "border-border hover:bg-muted/40"
 						)}
 					>
+						<input type="radio" name={groupId} value={option.value} checked={active}
+							onChange={() => onChange(option.value)} aria-label={option.label}
+							aria-describedby={`${groupId}-${index}`} className="sr-only" />
 						<span className="block text-sm font-medium text-foreground">{option.label}</span>
-						<span className="mt-0.5 block text-xs text-muted-foreground">{option.description}</span>
+						<span id={`${groupId}-${index}`} className="mt-0.5 block text-xs text-muted-foreground">{option.description}</span>
 						{option.extra}
-					</button>
+					</label>
 				);
 			})}
-		</div>
+		</fieldset>
 	);
 }
 
@@ -76,7 +79,7 @@ const Swatches = ({ palette }: { palette: RiskPalette }) => (
 /** accessibility options */
 export default function AccessibilitySettings() {
 	const { t } = useTranslation();
-	const { highContrast, palette, motion, largeTargets, setPreference } = useAccessibilityStore();
+	const { highContrast, palette, motion, largeTargets, singleKeyShortcuts, riskLabels, riskPatterns, resultsView, setPreference } = useAccessibilityStore();
 
 	return (
 		<>
@@ -119,6 +122,36 @@ export default function AccessibilitySettings() {
 							]}
 						/>
 					</div>
+				</div>
+			</SettingsSection>
+
+			<SettingsSection title={t("settings.accessibility.keyboardTitle")}>
+				<div className="max-w-xl space-y-4">
+					<ToggleRow label={t("settings.accessibility.singleKeys")} description={t("settings.accessibility.singleKeysHint")}
+						checked={singleKeyShortcuts} onChange={(v) => setPreference("singleKeyShortcuts", v)} />
+					<details className="rounded-lg border border-border p-3">
+						<summary className="cursor-pointer text-sm font-medium">{t("settings.accessibility.shortcutHelp")}</summary>
+						<MapShortcutsPanel inline canPlay can3D hasRiskLayers canFullscreen canNewModel />
+					</details>
+				</div>
+			</SettingsSection>
+
+			<SettingsSection title={t("settings.accessibility.mapTitle")}>
+				<div className="space-y-5">
+					<ToggleRow label={t("settings.accessibility.riskLabels")} description={t("settings.accessibility.riskLabelsHint")}
+						checked={riskLabels} onChange={(v) => setPreference("riskLabels", v)} />
+					<ToggleRow label={t("settings.accessibility.riskPatterns")} description={t("settings.accessibility.riskPatternsHint")}
+						checked={riskPatterns} onChange={(v) => setPreference("riskPatterns", v)} />
+					<div className="flex max-w-xl flex-wrap gap-3" aria-label={t("modelResults.legend.title")}>
+						{(["very_low", "low", "moderate", "high", "very_high"] as const).map((level, index) => <span key={level} className="inline-flex items-center gap-1.5 text-xs">
+							<RiskClassSwatch level={index + 1} />{index + 1}. {t(`modelResults.legend.levels.${level}`)}
+						</span>)}
+					</div>
+					<p className="text-sm font-medium">{t("settings.accessibility.resultsView")}</p>
+					<Choice name={t("settings.accessibility.resultsView")} value={resultsView} onChange={(v) => setPreference("resultsView", v)} options={[
+						{ value: "map", label: t("modelResults.layer.viewMap", "Map"), description: t("settings.accessibility.mapViewHint") },
+						{ value: "table", label: t("settings.accessibility.tableView"), description: t("settings.accessibility.tableViewHint") },
+					]} />
 				</div>
 			</SettingsSection>
 
