@@ -159,7 +159,7 @@ function ModelRowActions<T extends { id: number; status: ModelStatus; user_id?: 
 									primaryAction.onClick();
 								}}
 								aria-label={primaryAction.label}
-								className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 ${
+								className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 ${
 									primaryAction.iconOnly
 										? "w-8 text-foreground/80 hover:bg-muted hover:text-foreground"
 										: "border border-border bg-card px-2.5 hover:bg-muted"
@@ -182,7 +182,7 @@ function ModelRowActions<T extends { id: number; status: ModelStatus; user_id?: 
 								type="button"
 								data-tour="model-row-menu"
 								aria-label={t("model.actions")}
-								className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-foreground/80 transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-foreground/80 transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								<MoreHorizontal className="h-4 w-4" />
 							</button>

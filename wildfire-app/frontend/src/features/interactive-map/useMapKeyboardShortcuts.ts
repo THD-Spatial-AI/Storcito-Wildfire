@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Map as OlMap } from 'ol';
 import { motionMs } from "@/lib/motion";
+import { useAccessibilityStore } from "@/features/settings/store/accessibility";
 
 /** 3d camera controls */
 export interface MapKeyControls {
@@ -53,6 +54,7 @@ export function useMapKeyboardShortcuts(
     controls,
   }: Options = {}
 ) {
+  const singleKeyShortcuts = useAccessibilityStore(state => state.singleKeyShortcuts);
   useEffect(() => {
     if (!map && !controls) return;
 
@@ -87,6 +89,10 @@ export function useMapKeyboardShortcuts(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('button, a, [role="dialog"], [role="menu"], [role="listbox"], [role="slider"], [role="combobox"]')) return;
+      if (!singleKeyShortcuts && event.key.length === 1) return;
+      if ((event.key.startsWith('Arrow') || event.key === ' ') && !map?.getTargetElement()?.parentElement?.contains(document.activeElement)) return;
 
       switch (event.key) {
         case '+':
@@ -142,5 +148,5 @@ export function useMapKeyboardShortcuts(
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [map, controls, onNewModel, onTogglePlay, onToggleFullscreen, onToggle3D, onToggleLayerVisible]);
+  }, [map, controls, singleKeyShortcuts, onNewModel, onTogglePlay, onToggleFullscreen, onToggle3D, onToggleLayerVisible]);
 }

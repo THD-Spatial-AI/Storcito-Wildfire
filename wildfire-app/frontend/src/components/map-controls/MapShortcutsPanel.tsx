@@ -3,8 +3,10 @@ import { Keyboard } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
 import { PanelCard } from "./PanelCard";
+import { useAccessibilityStore } from "@/features/settings/store/accessibility";
 
 interface MapShortcutsPanelProps {
+  inline?: boolean;
   position?: string;
   canPlay?: boolean;
   can3D?: boolean;
@@ -31,6 +33,7 @@ const ShortcutRow: FC<{ keys: string[]; label: string }> = ({ keys, label }) => 
 
 /** shortcut cheat-sheet card */
 export const MapShortcutsPanel: FC<MapShortcutsPanelProps> = ({
+  inline = false,
   position,
   canPlay = false,
   can3D = false,
@@ -39,6 +42,26 @@ export const MapShortcutsPanel: FC<MapShortcutsPanelProps> = ({
   canNewModel = false,
 }) => {
   const { t } = useTranslation();
+  const enabled = useAccessibilityStore(state => state.singleKeyShortcuts);
+  const content = (
+    <div className={inline ? "pt-3 text-sm" : "text-[10px]"}>
+      {!enabled && <p className="px-2 pt-2 text-muted-foreground">{t("settings.accessibility.shortcutsDisabled")}</p>}
+      <ul className="space-y-1 p-2 leading-snug">
+        {enabled && <ShortcutRow keys={["+", "−"]} label={t("map.shortcuts.zoom", "Zoom in and out")} />}
+        <ShortcutRow keys={["←", "↑", "↓", "→"]} label={t("map.shortcuts.pan", "Move the map")} />
+        {enabled && <>
+          {canNewModel && <ShortcutRow keys={["N"]} label={t("map.shortcuts.newModel", "New model")} />}
+          {canPlay && <ShortcutRow keys={["Space"]} label={t("modelResults.shortcuts.playPause", "Play / pause daily animation")} />}
+          {canFullscreen && <ShortcutRow keys={["F"]} label={t("modelResults.shortcuts.fullscreen", "Toggle fullscreen")} />}
+          {can3D && <ShortcutRow keys={["T"]} label={t("modelResults.shortcuts.terrain", "Toggle 3D terrain")} />}
+          {hasRiskLayers && <ShortcutRow keys={["L"]} label={t("modelResults.shortcuts.toggleLayer", "Show / hide risk layer")} />}
+        </>}
+      </ul>
+      <p className="px-2 pb-2 text-muted-foreground">{t("settings.accessibility.shortcutContext")}</p>
+    </div>
+  );
+
+  if (inline) return content;
 
   return (
     <PanelCard
@@ -48,35 +71,7 @@ export const MapShortcutsPanel: FC<MapShortcutsPanelProps> = ({
       // no keyboard, touch
       className="[@media(pointer:coarse)]:hidden"
     >
-      <ul className="space-y-1 p-2 text-[10px] leading-snug">
-        <ShortcutRow keys={["+", "−"]} label={t("map.shortcuts.zoom", "Zoom in and out")} />
-        <ShortcutRow keys={["←", "↑", "↓", "→"]} label={t("map.shortcuts.pan", "Move the map")} />
-        {canNewModel && <ShortcutRow keys={["N"]} label={t("map.shortcuts.newModel", "New model")} />}
-        {canPlay && (
-          <ShortcutRow
-            keys={["Space"]}
-            label={t("modelResults.shortcuts.playPause", "Play / pause daily animation")}
-          />
-        )}
-        {canFullscreen && (
-          <ShortcutRow
-            keys={["F"]}
-            label={t("modelResults.shortcuts.fullscreen", "Toggle fullscreen")}
-          />
-        )}
-        {can3D && (
-          <ShortcutRow
-            keys={["T"]}
-            label={t("modelResults.shortcuts.terrain", "Toggle 3D terrain")}
-          />
-        )}
-        {hasRiskLayers && (
-          <ShortcutRow
-            keys={["L"]}
-            label={t("modelResults.shortcuts.toggleLayer", "Show / hide risk layer")}
-          />
-        )}
-      </ul>
+      {content}
     </PanelCard>
   );
 };

@@ -104,6 +104,7 @@ export const MapContainer: React.FC<MapContainerProps> = ({
 							<div className="flex-1 min-h-0 relative">
 								<div
 									ref={mapRef}
+									tabIndex={0}
 									role="application"
 									aria-label="Interactive map"
 									data-tour="map-container"

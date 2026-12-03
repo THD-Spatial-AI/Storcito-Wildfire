@@ -54,6 +54,8 @@ import { CellValueCard, RiskLegendPanel } from "./components/ViewerMapPanels";
 import { MapShortcutsPanel } from "@/components/map-controls/MapShortcutsPanel";
 import { RiskTimelinePanel } from "./components/RiskTimelinePanel";
 import { useSeenCompletedModelsStore } from "@/features/model-dashboard/store/seen-completed-models";
+import { useAccessibilityStore } from "@/features/settings/store/accessibility";
+import { RiskResultsTable } from "./components/RiskResultsTable";
 
 // daily playback pacing
 const FRAME_MIN_MS = 2000;
@@ -89,6 +91,7 @@ interface ModelResultsViewerProps {
 export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propModelId }) => {
   const { id: paramId } = useParams<{ id: string }>();
   const { t } = useTranslation();
+  const { resultsView, setPreference } = useAccessibilityStore();
   useDocumentTitle(t("modelResults.title", "Model Results"));
 
   const resolvedModelId = propModelId ?? (paramId ? Number(paramId) : undefined);
@@ -131,9 +134,11 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
 
   const workspaceSelector = useWorkspaceModelSelector(model, resolvedModelId);
   const activeResult = findResultForModel(results, resolvedModelId);
-  const { metrics: legendMetrics } = useRiskMetrics(resolvedModelId, activeResult?.id);
+  const { metrics: legendMetrics, ready: metricsReady, isLoading: metricsLoading, error: metricsError } = useRiskMetrics(resolvedModelId, activeResult?.id);
   const layerReady = activeResult?.geoserver_status === "configured";
-  const layerPending = Boolean(activeResult && !layerReady);
+  const layerFailed = activeResult?.geoserver_status === "failed";
+  const layerPending = Boolean(activeResult && !layerReady && !layerFailed);
+  const viewerError = error || (layerFailed ? t("modelResults.errors.layerPublishFailed", "Your results are saved, but the risk map could not be published.") : null);
   const pollTimerRef = useRef<number | null>(null);
 
   const {
@@ -338,7 +343,7 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
   }, [dailyFrames.length]);
   const dailySeries = useDailyRiskDistribution(
     resolvedModelId,
-    dailyFrames.length >= 2 && (showTimeline || prefetchReady || playingFrameDate !== null)
+    dailyFrames.length >= 2 && (resultsView === "table" || showTimeline || prefetchReady || playingFrameDate !== null)
   );
 
   const showFrameByDate = useCallback(
@@ -430,8 +435,8 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
   );
 
   // map keyboard shortcuts
-  useMapKeyboardShortcuts(map, {
-    controls: terrainControls,
+  useMapKeyboardShortcuts(resultsView === "map" ? map : null, {
+    controls: resultsView === "map" ? terrainControls : null,
     onTogglePlay: layerReady && dailyFrames.length >= 2 ? () => setPlaying((v) => !v) : undefined,
     onToggleFullscreen: toggleFullscreen,
     onToggle3D: wms3D ? () => setShow3D((v) => !v) : undefined,
@@ -480,7 +485,7 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
       selectedModelId={workspaceSelector.selectedModelId}
       isLoadingModels={workspaceSelector.isLoadingModels}
       wsReloadKey={workspaceSelector.wsReloadKey}
-      hasRiskLayers={hasRiskLayers}
+      hasRiskLayers={hasRiskLayers && resultsView === "map"}
       layerOpacity={layerOpacity}
       onWorkspaceChange={workspaceSelector.handleWorkspaceChange}
       onCreateWorkspace={() => workspaceSelector.setIsCreateWsOpen(true)}
@@ -494,7 +499,7 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
   const switchingDay = dateStepper.pendingDate;
   // map way
   const preparing =
-    !error &&
+    !viewerError &&
     (!map || modelRunning || layerPending || Boolean(activeResult && !hasRiskLayers) || (!model && loading));
   const loadingTitle = switchingDay
     ? t("modelResults.dateStep.loading", {
@@ -566,7 +571,7 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
         // one loading card
         mapReady={Boolean(map) || Boolean(loadingTitle)}
         loading={loading}
-        error={error}
+        error={viewerError}
         tileErrors={tileErrors}
         layerPending={layerPending && !loadingTitle}
         hasResults={results.length > 0 || Boolean(loadingTitle)}
@@ -612,17 +617,32 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
   return (
     <Fragment>
       <div className="h-full w-full flex bg-background overflow-hidden relative">
-        <div className="flex-1 h-full min-w-0" style={{ paddingRight: "var(--sidebar-width)" }}>
+        <div className="flex flex-1 flex-col h-full min-w-0" style={{ paddingRight: resultsView === "map" ? "var(--sidebar-width)" : 0 }}>
+          {header}
+          <div role="group" aria-label={t("settings.accessibility.resultsView")} className="flex shrink-0 gap-2 border-b border-border bg-card px-4 py-2">
+            {(["map", "table"] as const).map(view => <button key={view} type="button" aria-pressed={resultsView === view}
+              onClick={() => { setPlaying(false); if (view === "table") setShow3D(false); setPreference("resultsView", view); }}
+              className={`rounded-md border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring ${resultsView === view ? "border-foreground bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}>
+              {view === "map" ? t("modelResults.layer.viewMap", "Map") : t("settings.accessibility.tableView")}
+            </button>)}
+          </div>
+          <div className="relative min-h-0 flex-1">
+          <div className={`absolute inset-0 ${resultsView === "table" ? "invisible" : ""}`} inert={resultsView === "table"} aria-hidden={resultsView === "table"}>
           <MapContainer
             modal={false}
             showSidebar={false}
             hideMapControls={show3D}
-            topBar={header}
+            topBar={null}
             mapHeader={null}
             mapOverlays={mapOverlays}
           />
+          </div>
+          {resultsView === "table" && <RiskResultsTable model={model} metrics={legendMetrics} ready={metricsReady}
+            loading={loading || metricsLoading} error={viewerError || metricsError} days={dailySeries.data?.days ?? []}
+            dailyLoading={dailySeries.isLoading} dailyError={dailySeries.error} />}
+          </div>
         </div>
-        <ViewerSidebarRail
+        {resultsView === "map" && <ViewerSidebarRail
           show3D={show3D}
           can3D={Boolean(wms3D)}
           onToggle3D={() => setShow3D((v) => !v)}
@@ -637,7 +657,7 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
           switcherLayers={switcherLayers}
           activeLayerKey={playingFrameDate ? "risk" : selectedLayerKey}
           onSelectLayer={handleSelectLayer}
-        />
+        />}
       </div>
 
       <CreateWorkspaceModal

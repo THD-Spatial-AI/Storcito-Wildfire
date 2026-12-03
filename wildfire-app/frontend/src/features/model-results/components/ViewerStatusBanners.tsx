@@ -36,7 +36,7 @@ export const ViewerStatusBanners: FC<ViewerStatusBannersProps> = ({
       )}
 
       {error && (
-        <div className="absolute top-40 left-1/2 -translate-x-1/2 z-[1000] max-w-xl bg-destructive text-destructive-foreground rounded-lg shadow-lg px-4 py-2.5 flex items-center gap-2">
+        <div role="alert" className="absolute top-40 left-1/2 -translate-x-1/2 z-[1000] max-w-xl bg-destructive text-destructive-foreground rounded-lg shadow-lg px-4 py-2.5 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span className="text-sm">{error}</span>
         </div>
