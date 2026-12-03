@@ -8,9 +8,10 @@ import {
   removeLocationFromList,
 } from "@/features/interactive-map/store/location-store-factory";
 
-// Adds zoom.
+// map location
 interface MapLocation extends BaseLocation {
   zoom?: number;
+  geojson?: GeoJSON.GeoJSON;
 }
 
 interface MapLocationState {
@@ -34,7 +35,7 @@ const DEFAULT_LOCATION: MapLocation = {
   source: "preset",
 };
 
-// Sync to backend.
+// sync settings
 const syncToBackend = async (
   location: MapLocation,
   savedLocations: MapLocation[],

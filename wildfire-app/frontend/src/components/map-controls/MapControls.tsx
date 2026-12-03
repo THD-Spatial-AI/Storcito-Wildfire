@@ -29,6 +29,8 @@ export const MapControls: React.FC<MapControlsProps> = ({ onZoomIn, onZoomOut, o
         <Tooltip>
           <TooltipTrigger asChild>
             <button
+              type="button"
+              aria-label={t('map.zoomIn')}
               data-compact
               className={buttonClass}
               onClick={onZoomIn}
@@ -44,6 +46,8 @@ export const MapControls: React.FC<MapControlsProps> = ({ onZoomIn, onZoomOut, o
         <Tooltip>
           <TooltipTrigger asChild>
             <button
+              type="button"
+              aria-label={t('map.zoomOut')}
               data-compact
               className={buttonClass}
               onClick={onZoomOut}
@@ -59,6 +63,8 @@ export const MapControls: React.FC<MapControlsProps> = ({ onZoomIn, onZoomOut, o
         <Tooltip>
           <TooltipTrigger asChild>
             <button
+              type="button"
+              aria-label={t('map.centerMap')}
               data-compact
               className={buttonClass}
               onClick={onCenterMap}

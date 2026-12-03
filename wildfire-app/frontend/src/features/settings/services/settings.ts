@@ -11,6 +11,7 @@ interface MapLocation {
   longitude: number;
   zoom?: number;
   source?: string;
+  geojson?: GeoJSON.GeoJSON;
 }
 
 interface MapLocationData {

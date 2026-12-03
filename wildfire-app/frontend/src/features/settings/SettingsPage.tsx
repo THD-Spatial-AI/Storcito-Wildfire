@@ -99,7 +99,7 @@ const SettingsPage: React.FC = () => {
                 </SettingsSection>
                 <SettingsSection title={t("settings.mapLocation.title")} description={t("settings.mapLocation.subtitle")}>
                   <div className="max-w-xl">
-                    <MapSettings />
+                    <MapSettings showMap />
                   </div>
                 </SettingsSection>
               </>

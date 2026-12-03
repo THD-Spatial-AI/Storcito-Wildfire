@@ -5,9 +5,14 @@ import { updateMapToSavedLocation } from '@/features/interactive-map';
 import { Loader2 } from 'lucide-react';
 import { LocationSearch } from './components/LocationSearch';
 import { SavedLocationsList } from './components/SavedLocationsList';
+import { MapLocationPreview } from './components/MapLocationPreview';
 import { useTranslation } from '@/i18n';
 
-const MapLocationSettings: React.FC = () => {
+interface MapLocationSettingsProps {
+  showMap?: boolean;
+}
+
+const MapLocationSettings: React.FC<MapLocationSettingsProps> = ({ showMap = false }) => {
   const { t } = useTranslation();
   const { 
     location,
@@ -27,7 +32,8 @@ const MapLocationSettings: React.FC = () => {
       latitude: r.latitude,
       longitude: r.longitude,
       zoom: 12,
-      source: 'geocoded' as const
+      source: 'geocoded' as const,
+      geojson: r.geojson,
     };
     addSavedLocation(loc);
     updateMapToSavedLocation(loc);
@@ -45,7 +51,7 @@ const MapLocationSettings: React.FC = () => {
 
   return (
     <div className="space-y-2">
-      {/* Status */}
+      {/* sync status */}
       {storeLoading && (
         <div className="md-fade-in flex items-center gap-2 text-xs text-muted-foreground bg-muted px-3 py-2 rounded-lg">
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -59,19 +65,21 @@ const MapLocationSettings: React.FC = () => {
         </div>
       )}
 
-      {/* Search */}
+      {/* location search */}
       <LocationSearch
         onSelect={handleSelectResult}
         isLocationAdded={(r) => savedLocations.some(loc => loc.id === r.id.toString())}
         placeholder={t('settings.mapLocation.searchPlaceholder')}
       />
 
-      {/* Current Location */}
+      {showMap && <MapLocationPreview />}
+
+      {/* current location */}
       <div className="text-xs text-muted-foreground">
         {t('settings.mapLocation.current')}: <span className="font-medium text-foreground">{location?.name || t('settings.mapLocation.noLocation')}</span>
       </div>
 
-      {/* Saved Locations */}
+      {/* saved locations */}
       <SavedLocationsList
         locations={savedLocations}
         currentLocationId={location?.id}
@@ -81,7 +89,7 @@ const MapLocationSettings: React.FC = () => {
         title={t('settings.mapLocation.savedLocations')}
       />
 
-      {/* Footer */}
+      {/* sync note */}
       <div className="text-xs text-muted-foreground pt-2 border-t border-border">
         {t('settings.mapLocation.syncNote')}
       </div>
