@@ -6,6 +6,7 @@ type WorkspaceState = {
   preferredWorkspaceId: number | null;
   isLoading: boolean;
   isInitialized: boolean;
+  hasError: boolean;
 
   setCurrentWorkspace: (workspace: Workspace | null) => void;
   setPreferredWorkspaceId: (id: number | null) => void;
@@ -15,11 +16,15 @@ type WorkspaceState = {
   resetWorkspace: () => void;
 };
 
+// ignore stale loads
+let workspaceGeneration = 0;
+
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   currentWorkspace: null,
   preferredWorkspaceId: null,
   isLoading: false,
   isInitialized: false,
+  hasError: false,
 
   setCurrentWorkspace: (workspace) => {
     set({ currentWorkspace: workspace });
@@ -32,11 +37,13 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
 
   resetWorkspace: () => {
+    workspaceGeneration += 1;
     set({
       currentWorkspace: null,
       preferredWorkspaceId: null,
       isLoading: false,
       isInitialized: false,
+      hasError: false,
     });
   },
 
@@ -62,41 +69,35 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
 
   initializeWorkspace: async () => {
-    if (get().isInitialized) return;
+    if (get().isInitialized || get().isLoading) return;
+    const generation = workspaceGeneration;
 
     try {
-      set({ isLoading: true });
-      const preferredId = await workspaceService.getPreferredWorkspace();
+      set({ isLoading: true, hasError: false });
+      const [preferredId, workspaces] = await Promise.all([
+        workspaceService.getPreferredWorkspace(),
+        workspaceService.getUserWorkspaces(),
+      ]);
+      if (generation !== workspaceGeneration) return;
 
-      if (preferredId) {
-        try {
-          const workspaces = await workspaceService.getUserWorkspaces();
-          const preferredWorkspace = workspaces.find(w => w.id === preferredId);
+      const currentId = get().currentWorkspace?.id;
+      const workspace = workspaces.find(w => w.id === currentId)
+        ?? workspaces.find(w => w.id === preferredId)
+        ?? workspaces.find(w => w.is_default)
+        ?? await workspaceService.getDefaultWorkspace();
+      if (generation !== workspaceGeneration) return;
 
-          set({
-            preferredWorkspaceId: preferredId,
-            currentWorkspace: preferredWorkspace || null,
-            isLoading: false,
-            isInitialized: true
-          });
-        } catch (wsError) {
-          if (import.meta.env.DEV) console.error('Failed to load preferred workspace details:', wsError);
-          set({
-            preferredWorkspaceId: preferredId,
-            isLoading: false,
-            isInitialized: true
-          });
-        }
-      } else {
-        set({
-          preferredWorkspaceId: preferredId,
-          isLoading: false,
-          isInitialized: true
-        });
-      }
+      set({
+        preferredWorkspaceId: preferredId,
+        currentWorkspace: workspace,
+        isLoading: false,
+        isInitialized: true,
+        hasError: false,
+      });
     } catch (error) {
+      if (generation !== workspaceGeneration) return;
       if (import.meta.env.DEV) console.error('Failed to initialize workspace:', error);
-      set({ isLoading: false, isInitialized: true });
+      set({ isLoading: false, isInitialized: false, hasError: true });
     }
   },
 }));

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -32,8 +33,7 @@ func newRateLimiter(limit int, refillInterval time.Duration) *rateLimiter {
 	return rl
 }
 
-// evictLoop periodically removes stale entries that haven't been seen
-// for longer than twice the refill interval.
+// evict stale buckets
 func (rl *rateLimiter) evictLoop() {
 	ticker := time.NewTicker(rl.refillInterval * 2)
 	defer ticker.Stop()
@@ -62,7 +62,7 @@ func (rl *rateLimiter) allow(clientIP string) bool {
 		rl.buckets[clientIP] = bucket
 	}
 
-	// Refill tokens
+	// refill tokens
 	if elapsed := now.Sub(bucket.lastRefillTime); elapsed >= rl.refillInterval {
 		bucket.tokens = rl.limit
 		bucket.lastRefillTime = now
@@ -75,8 +75,20 @@ func (rl *rateLimiter) allow(clientIP string) bool {
 	return true
 }
 
+func (rl *rateLimiter) retryAfter(clientIP string) int {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	bucket := rl.buckets[clientIP]
+	if bucket == nil {
+		return 1
+	}
+	remaining := time.Until(bucket.lastRefillTime.Add(rl.refillInterval))
+	return max(1, int((remaining+time.Second-1)/time.Second))
+}
+
 func RateLimit() gin.HandlerFunc {
-	limit := 100
+	// deployment limit
+	limit := 1000
 	if v := os.Getenv("RATE_LIMIT_PER_MIN"); v != "" {
 		if parsed, err := strconv.Atoi(v); err == nil && parsed > 0 {
 			limit = parsed
@@ -86,7 +98,15 @@ func RateLimit() gin.HandlerFunc {
 	rl := newRateLimiter(limit, time.Minute)
 
 	return func(c *gin.Context) {
-		if !rl.allow(c.ClientIP()) {
+		// api requests only
+		path := c.Request.URL.Path
+		if !strings.HasPrefix(path, "/api/") || path == "/api/health" {
+			c.Next()
+			return
+		}
+		clientIP := c.ClientIP()
+		if !rl.allow(clientIP) {
+			c.Header("Retry-After", strconv.Itoa(rl.retryAfter(clientIP)))
 			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "Rate limit exceeded"})
 			return
 		}

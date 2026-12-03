@@ -74,6 +74,7 @@ export const ModelDashboard: React.FC<ModelDashboardProps> = () => {
 	const currentWorkspace = useWorkspaceStore(state => state.currentWorkspace);
 	const preferredWorkspaceId = useWorkspaceStore(state => state.preferredWorkspaceId);
 	const isLoadingWorkspace = useWorkspaceStore(state => state.isLoading);
+	const hasWorkspaceError = useWorkspaceStore(state => state.hasError);
 	const setCurrentWorkspace = useWorkspaceStore(state => state.setCurrentWorkspace);
 	const initializeWorkspace = useWorkspaceStore(state => state.initializeWorkspace);
     const user = useAuthStore(state => state.user);
@@ -84,6 +85,19 @@ export const ModelDashboard: React.FC<ModelDashboardProps> = () => {
 	useEffect(() => {
 		initializeWorkspace();
 	}, [initializeWorkspace]);
+
+	useEffect(() => {
+		if (!hasWorkspaceError) return;
+		const retry = () => { void initializeWorkspace(); };
+		const timer = window.setInterval(retry, 5000);
+		window.addEventListener("online", retry);
+		window.addEventListener("focus", retry);
+		return () => {
+			window.clearInterval(timer);
+			window.removeEventListener("online", retry);
+			window.removeEventListener("focus", retry);
+		};
+	}, [hasWorkspaceError, initializeWorkspace]);
 	const isWorkspaceOwner = React.useMemo(() => {
 		if (!currentWorkspace || !user) return false;
 		return checkOwnership(currentWorkspace.user_id, currentWorkspace.user_email, user);
@@ -138,7 +152,7 @@ export const ModelDashboard: React.FC<ModelDashboardProps> = () => {
 		[favoriteIds]
 	);
 
-	const { data: modelsResponse, isLoading: isLoadingModels, refetch: refetchModels } = useModelsQuery({
+	const { data: modelsResponse, isLoading: isLoadingModels, isError: hasModelsError, refetch: refetchModels } = useModelsQuery({
 		limit: itemsPerPage,
 		offset: currentPage * itemsPerPage,
 		search: filterText.trim() || undefined,
@@ -251,23 +265,13 @@ export const ModelDashboard: React.FC<ModelDashboardProps> = () => {
 	}, [setCurrentWorkspace, setWorkspaceFilter]);
 
 	const loadModels = useCallback(async () => {
+		if (currentWorkspaceId === undefined) return;
 		try {
 			await refetchModels();
 		} catch (error) {
 			if (import.meta.env.DEV) console.error("Failed to refetch models:", error);
 		}
-	}, [refetchModels]);
-
-	const handleRefresh = useCallback(async () => {
-		setIsRefreshing(true);
-		try {
-			// reload all
-			setWsReloadKey((k) => k + 1);
-			await loadModels();
-		} finally {
-			setTimeout(() => setIsRefreshing(false), 500);
-		}
-	}, [loadModels]);
+	}, [currentWorkspaceId, refetchModels]);
 
 	// modal state
 	const {
@@ -297,6 +301,17 @@ export const ModelDashboard: React.FC<ModelDashboardProps> = () => {
 		showSuccess,
 		showError,
 	});
+
+	const handleRefresh = useCallback(async () => {
+		setIsRefreshing(true);
+		try {
+			setWsReloadKey((k) => k + 1);
+			await initializeWorkspace();
+			await loadModels();
+		} finally {
+			setTimeout(() => setIsRefreshing(false), 500);
+		}
+	}, [initializeWorkspace, loadModels, setWsReloadKey]);
 
 	const handlePageChange = useCallback((page: number) => {
 		setCurrentPage(page);
@@ -509,6 +524,8 @@ return (
 								<ModelDashboardTable
 									isLoading={isLoading}
 									isLoadingWorkspace={isLoadingWorkspace}
+									isError={hasWorkspaceError || hasModelsError}
+									onRetry={handleRefresh}
 									families={families}
 									totalItems={totalItems}
 									filterText={filterText}
