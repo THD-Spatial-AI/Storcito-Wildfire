@@ -7,7 +7,8 @@ import { useAccessibilityStore, type MotionPreference, type RiskPalette } from "
 import DataDisplaySettings from "@/features/settings/DataDisplaySettings";
 import { SettingsSection } from "@/features/settings/SettingsSection";
 import { MapShortcutsPanel } from "@/components/map-controls/MapShortcutsPanel";
-import { RiskClassSwatch } from "@/components/shared/RiskClassSwatch";
+import { RiskLevelLabel } from "@/components/shared/RiskClassSwatch";
+import { RISK_LEVELS } from "@/features/model-results/viewer-config";
 
 interface ToggleRowProps {
 	label: string;
@@ -143,9 +144,7 @@ export default function AccessibilitySettings() {
 					<ToggleRow label={t("settings.accessibility.riskPatterns")} description={t("settings.accessibility.riskPatternsHint")}
 						checked={riskPatterns} onChange={(v) => setPreference("riskPatterns", v)} />
 					<div className="flex max-w-xl flex-wrap gap-3" aria-label={t("modelResults.legend.title")}>
-						{(["very_low", "low", "moderate", "high", "very_high"] as const).map((level, index) => <span key={level} className="inline-flex items-center gap-1.5 text-xs">
-							<RiskClassSwatch level={index + 1} />{index + 1}. {t(`modelResults.legend.levels.${level}`)}
-						</span>)}
+						{RISK_LEVELS.map((level) => <RiskLevelLabel key={level.id} level={level} className="text-xs" />)}
 					</div>
 					<p className="text-sm font-medium">{t("settings.accessibility.resultsView")}</p>
 					<Choice name={t("settings.accessibility.resultsView")} value={resultsView} onChange={(v) => setPreference("resultsView", v)} options={[

@@ -6,6 +6,7 @@ import { get as getProj, transformExtent } from "ol/proj";
 import proj4 from "proj4";
 import { register as registerProj4 } from "ol/proj/proj4";
 import { riskStyle } from "@/lib/riskPalette";
+import { configureRiskTileAccessibility } from "@/lib/risk-tile-accessibility";
 import XYZ from "ol/source/XYZ";
 import { withCartoBasemapKey } from "@/utils/carto-basemap";
 
@@ -38,6 +39,7 @@ export function buildWMSLayer(
     serverType: "geoserver",
     crossOrigin: "anonymous",
   });
+  configureRiskTileAccessibility(source);
   const layer = new TileLayer({
     source,
     opacity: FIRE_RISK_DEFAULT_OPACITY,

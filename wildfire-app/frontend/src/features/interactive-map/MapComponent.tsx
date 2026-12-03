@@ -23,6 +23,7 @@ import { toLonLat, fromLonLat } from "ol/proj";
 import { useMapPageLayers } from "./useMapPageLayers";
 import { useMapPageOLLayers } from "./useMapPageOLLayers";
 import { motionMs } from "@/lib/motion";
+import { RiskLevelLabel } from "@/components/shared/RiskClassSwatch";
 
 const PRIVACY_ACCEPTED_EVENT = "privacy-accepted";
 
@@ -258,7 +259,7 @@ export const MapComponent: React.FC = () => {
     if (mapAccepted) {
       return (
         <>
-          <div ref={mapRef} className={cn("w-full h-full")} data-tour="map" />
+          <div ref={mapRef} tabIndex={0} role="application" aria-label={t("common.sidebar.map")} className={cn("w-full h-full focus-visible:outline-2 focus-visible:outline-ring")} data-tour="map" />
 
           {map && <MapSearchBar />}
 
@@ -304,6 +305,11 @@ export const MapComponent: React.FC = () => {
                       <span>{t("modelResults.legend.levels.very_low", "Very Low")}</span>
                       <span>{t("modelResults.legend.levels.very_high", "Very High")}</span>
                     </div>
+                    <ul className="mt-2 space-y-1">
+                      {RISK_LEVELS.map(level => <li key={level.id} className="flex text-[11px]">
+                        <RiskLevelLabel level={level} className="gap-2" />
+                      </li>)}
+                    </ul>
                     {/* see map below */}
                     <label className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
                       {t("modelResults.layer.opacity", "Opacity")}

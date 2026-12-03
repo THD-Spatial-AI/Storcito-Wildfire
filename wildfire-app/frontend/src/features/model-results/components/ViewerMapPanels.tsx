@@ -9,6 +9,7 @@ import type { RiskDistribution } from "../hooks/useRiskMetrics";
 import type { RiskCellInfo } from "../hooks/useRiskLayers";
 import { RISK_LEVELS, type RiskLevelValue, type VisibleRiskLevels } from "../viewer-config";
 import { riskGradient } from "@/lib/riskPalette";
+import { RiskLevelLabel } from "@/components/shared/RiskClassSwatch";
 
 interface RiskLegendPanelProps {
   visibleRiskLevels: VisibleRiskLevels;
@@ -107,13 +108,12 @@ export const RiskLegendPanel: FC<RiskLegendPanelProps> = ({
                 )}
               >
                 {/* filled means shown */}
-                <span
-                  className="size-3 shrink-0 rounded-[3px] border-2 transition-colors"
-                  style={{ borderColor: lvl.color, backgroundColor: shown ? lvl.color : "transparent" }}
+                <RiskLevelLabel
+                  level={lvl}
+                  dim={!shown}
+                  className="flex-1 gap-2"
+                  textClassName={cn("truncate text-[11px] font-medium text-foreground", !shown && "line-through decoration-muted-foreground/60")}
                 />
-                <span className={cn("flex-1 truncate text-[11px] font-medium text-foreground", !shown && "line-through decoration-muted-foreground/60")}>
-                  {name}
-                </span>
                 <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
                   {pct === null ? lvl.value : `${pct.toFixed(1)}%`}
                 </span>

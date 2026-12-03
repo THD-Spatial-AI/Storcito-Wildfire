@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type OlMap from "ol/Map";
 import type MapBrowserEvent from "ol/MapBrowserEvent";
 import { useTranslation } from "@/i18n";
+import { useAccessibilityStore } from "@/features/settings/store/accessibility";
 
 import {
   DEFAULT_VISIBLE_RISK_LEVELS,
@@ -49,6 +50,10 @@ export const useRiskLayers = ({
   onError,
 }: UseRiskLayersArgs) => {
   const { t } = useTranslation();
+  const palette = useAccessibilityStore((state) => state.palette);
+  const riskLabels = useAccessibilityStore((state) => state.riskLabels);
+  const riskPatterns = useAccessibilityStore((state) => state.riskPatterns);
+  const appearanceKey = `${palette}:${riskLabels}:${riskPatterns}`;
 
   const [riskLayerEntries, setRiskLayerEntries] = useState<RiskLayerEntry[]>([]);
   const [availableLayers, setAvailableLayers] = useState<AvailableLayer[]>([]);
@@ -149,7 +154,7 @@ export const useRiskLayers = ({
 
       const styleGroups = selectRiskStyleGroups(visibleRiskLevelsRef.current);
       // actually reaches wms
-      const sourceKey = `${info.wms_url}|${info.layer_name}|${info.version ?? ""}`;
+      const sourceKey = `${info.wms_url}|${info.layer_name}|${info.version ?? ""}|${appearanceKey}`;
       const currentById = new Map(riskLayerEntriesRef.current.map((entry) => [entry.id, entry]));
       const entriesToAdd: RiskLayerEntry[] = [];
 
@@ -249,7 +254,7 @@ export const useRiskLayers = ({
       syncTileLoadErrors();
       scheduleMapRenderRefresh();
     },
-    [clearTileRetryTimeouts, map, scheduleMapRenderRefresh, syncTileLoadErrors]
+    [appearanceKey, clearTileRetryTimeouts, map, scheduleMapRenderRefresh, syncTileLoadErrors]
   );
 
   const attachLayer = useCallback(
@@ -338,7 +343,7 @@ export const useRiskLayers = ({
       };
     }
     const nextSourceKey = activeLayerInfoRef.current
-      ? `${activeLayerInfoRef.current.wms_url}|${frame.layer_name}|${activeLayerInfoRef.current.version ?? ""}`
+      ? `${activeLayerInfoRef.current.wms_url}|${frame.layer_name}|${activeLayerInfoRef.current.version ?? ""}|${appearanceKey}`
       : "";
     const nextEntries = riskLayerEntriesRef.current.map((entry) => {
       const { layer } = entry;
@@ -351,7 +356,7 @@ export const useRiskLayers = ({
     setRiskLayerEntries(nextEntries);
     setTileErrors(0);
     setWms3D((w) => (w ? { ...w, layerName: frame.layer_name } : w));
-  }, []);
+  }, [appearanceKey]);
 
   // current frame fully
   const isFrameLoaded = useCallback(

@@ -21,7 +21,9 @@ import { register as registerProj4 } from "ol/proj/proj4";
 
 import { getModelResults, getResultLayer } from "@/features/model-results";
 import type { Model } from "@/features/model-dashboard";
-import { chartRiskColor, riskStyle } from "@/lib/riskPalette";
+import { riskStyle } from "@/lib/riskPalette";
+import { configureRiskTileAccessibility } from "@/lib/risk-tile-accessibility";
+import { RiskLevelLabel } from "@/components/shared/RiskClassSwatch";
 import { ALL_LEVELS_STYLE } from "@/features/model-results/risk-style-groups";
 import { RISK_LEVELS } from "@/features/model-results/viewer-config";
 
@@ -79,8 +81,8 @@ const ensureUtmProj = () => {
   }
 };
 
-const buildWMSLayer = (info: LayerInfo): TileLayer<TileWMS> =>
-  new TileLayer({
+const buildWMSLayer = (info: LayerInfo): TileLayer<TileWMS> => {
+  const layer = new TileLayer({
     source: new TileWMS({
       url: info.wms_url,
       params: {
@@ -97,6 +99,9 @@ const buildWMSLayer = (info: LayerInfo): TileLayer<TileWMS> =>
     opacity: FIRE_RISK_DEFAULT_OPACITY,
     className: "fire-risk-overlay",
   });
+  configureRiskTileAccessibility(layer.getSource()!);
+  return layer;
+};
 
 const boundsToExtent3857 = (bounds: LayerBounds): number[] | null => {
   const sourceCrs = bounds.crs || "EPSG:4326";
@@ -120,10 +125,7 @@ interface SideState {
 }
 
 // shared class list
-const LEGEND = RISK_LEVELS.map((lvl) => ({
-  label: lvl.label,
-  get color() { return chartRiskColor(lvl.value); },
-}));
+const LEGEND = RISK_LEVELS;
 
 export const ComparisonMapView: FC<ComparisonMapViewProps> = ({ model1, model2 }) => {
   const { t } = useTranslation();
@@ -518,13 +520,7 @@ export const ComparisonMapView: FC<ComparisonMapViewProps> = ({ model1, model2 }
           {t("modelResults.risk.distribution", "Risk Level")}
         </span>
         {LEGEND.map((l) => (
-          <div key={l.label} className="flex items-center gap-1.5">
-            <span
-              className="h-2.5 w-2.5 rounded-full ring-1 ring-inset ring-black/10"
-              style={{ backgroundColor: l.color }}
-            />
-            <span className="text-xs font-medium text-foreground">{l.label}</span>
-          </div>
+          <RiskLevelLabel key={l.id} level={l} textClassName="text-xs font-medium text-foreground" />
         ))}
       </div>
     </div>

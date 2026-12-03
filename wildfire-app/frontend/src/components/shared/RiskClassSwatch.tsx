@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n';
 import { useAccessibilityStore } from '@/features/settings/store/accessibility';
 import { RISK_PALETTES } from '@/lib/riskPalette';
 
@@ -15,4 +16,18 @@ export function RiskClassSwatch({ level, className = '' }: { level: number; clas
   return <span aria-hidden className={`inline-block h-4 w-5 shrink-0 rounded border border-black/20 ${className}`}
     style={{ backgroundColor: RISK_PALETTES[palette][level - 1], backgroundImage: riskPatterns ? PATTERNS[level - 1] : undefined,
       backgroundSize: riskPatterns && level === 1 ? '12px 12px' : undefined }} />;
+}
+
+/** numbered class label */
+export function RiskLevelLabel({ level, className = '', textClassName = '', dim = false }: {
+  level: { id: string; value: number; label?: string };
+  className?: string;
+  textClassName?: string;
+  dim?: boolean;
+}) {
+  const { t } = useTranslation();
+  return <span className={`inline-flex min-w-0 items-center gap-1.5 ${className}`}>
+    <RiskClassSwatch level={level.value} className={dim ? 'opacity-30' : ''} />
+    <span className={textClassName}>{level.value}. {t(`modelResults.legend.levels.${level.id}`, level.label ?? '')}</span>
+  </span>;
 }

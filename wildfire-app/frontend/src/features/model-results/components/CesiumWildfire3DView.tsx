@@ -5,6 +5,7 @@ import { Plus, Minus, Mountain } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import { withCartoBasemapKey } from "@/utils/carto-basemap";
 import { riskStyle } from "@/lib/riskPalette";
+import { decorateRiskImage } from "@/lib/risk-tile-accessibility";
 
 /** keyboard camera controls */
 export interface Terrain3DControls {
@@ -184,14 +185,15 @@ export const CesiumWildfire3DView = ({
     const previous = riskLayersRef.current;
     riskLayersRef.current = Object.entries(RISK_LEVEL_STYLES).map(([levelKey, style]) => {
       const level = Number(levelKey);
-      const layer = viewer.imageryLayers.addImageryProvider(
-        new Cesium.WebMapServiceImageryProvider({
+      const provider = new Cesium.WebMapServiceImageryProvider({
           url: drapeRef.current.wmsUrl,
           layers: drapeRef.current.layerName,
           parameters: { transparent: true, format: "image/png", styles: riskStyle(style) },
           ...(aoiRectRef.current ? { rectangle: aoiRectRef.current } : {}),
-        })
-      );
+        });
+      const requestImage = provider.requestImage.bind(provider);
+      provider.requestImage = (...args) => requestImage(...args)?.then(image => decorateRiskImage(image));
+      const layer = viewer.imageryLayers.addImageryProvider(provider);
       layer.show = layerVisibleRef.current && (visibleLevelsRef.current?.[level] ?? true);
       layer.alpha = roadsVisibleRef.current ? DRAPE_ALPHA_WITH_ROADS : 1.0;
       return { level, layer };
