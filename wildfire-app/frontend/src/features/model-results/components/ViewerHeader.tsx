@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { ArrowLeft, Calendar, Loader2, MapPin, RefreshCw } from "lucide-react";
+import { ArrowLeft, Calendar, Loader2, Map as MapIcon, MapPin, RefreshCw, Table2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "@/i18n";
 
@@ -13,6 +13,7 @@ import {
 import { WorkspaceSelector, type Workspace } from "@/components/workspace";
 import type { Model } from "@/features/model-dashboard";
 import type { ModelDateStepper } from "../hooks/useModelDateStepper";
+import type { ResultsView } from "@/features/settings/store/accessibility";
 
 interface ViewerHeaderProps {
   model: Model | null;
@@ -34,7 +35,39 @@ interface ViewerHeaderProps {
   onOpacityChange: (opacity: number) => void;
   onRefresh: () => void;
   dateStepper?: ModelDateStepper;
+  resultsView: ResultsView;
+  onResultsViewChange: (view: ResultsView) => void;
 }
+
+const VIEWS = [
+  { id: "map", icon: MapIcon, key: "modelResults.layer.viewMap", label: "Map" },
+  { id: "table", icon: Table2, key: "settings.accessibility.tableView", label: "Table" },
+] as const;
+
+// map or table
+const ResultsViewSwitch: FC<{ value: ResultsView; onChange: (view: ResultsView) => void }> = ({ value, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <div role="group" aria-label={t("settings.accessibility.resultsView")} className="inline-flex h-8 items-center rounded-lg border border-border bg-card p-0.5">
+      {VIEWS.map(({ id, icon: Icon, key, label }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={value === id}
+          aria-label={t(key, label)}
+          onClick={() => value !== id && onChange(id)}
+          className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+            value === id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          <Icon className="h-3.5 w-3.5" aria-hidden />
+          {/* text on wide */}
+          <span className="hidden lg:inline">{t(key, label)}</span>
+        </button>
+      ))}
+    </div>
+  );
+};
 
 // viewer top bar
 export const ViewerHeader: FC<ViewerHeaderProps> = ({
@@ -57,6 +90,8 @@ export const ViewerHeader: FC<ViewerHeaderProps> = ({
   onOpacityChange,
   onRefresh,
   dateStepper,
+  resultsView,
+  onResultsViewChange,
 }) => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -159,6 +194,7 @@ export const ViewerHeader: FC<ViewerHeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
+          <ResultsViewSwitch value={resultsView} onChange={onResultsViewChange} />
           {hasRiskLayers && (
             <div className="h-8 px-3 inline-flex items-center gap-2 text-xs border border-border rounded-lg bg-card">
               <label htmlFor="mr-opacity" className="font-medium text-foreground">

@@ -493,6 +493,12 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
       onOpacityChange={setLayerOpacity}
       onRefresh={() => void loadData()}
       dateStepper={dateStepper}
+      resultsView={resultsView}
+      onResultsViewChange={(view) => {
+        setPlaying(false);
+        if (view === "table") setShow3D(false);
+        setPreference("resultsView", view);
+      }}
     />
   );
 
@@ -619,13 +625,6 @@ export const ModelResultsViewer: FC<ModelResultsViewerProps> = ({ modelId: propM
       <div className="h-full w-full flex bg-background overflow-hidden relative">
         <div className="flex flex-1 flex-col h-full min-w-0" style={{ paddingRight: resultsView === "map" ? "var(--sidebar-width)" : 0 }}>
           {header}
-          <div role="group" aria-label={t("settings.accessibility.resultsView")} className="flex shrink-0 gap-2 border-b border-border bg-card px-4 py-2">
-            {(["map", "table"] as const).map(view => <button key={view} type="button" aria-pressed={resultsView === view}
-              onClick={() => { setPlaying(false); if (view === "table") setShow3D(false); setPreference("resultsView", view); }}
-              className={`rounded-md border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring ${resultsView === view ? "border-foreground bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}>
-              {view === "map" ? t("modelResults.layer.viewMap", "Map") : t("settings.accessibility.tableView")}
-            </button>)}
-          </div>
           <div className="relative min-h-0 flex-1">
           <div className={`absolute inset-0 ${resultsView === "table" ? "invisible" : ""}`} inert={resultsView === "table"} aria-hidden={resultsView === "table"}>
           <MapContainer
